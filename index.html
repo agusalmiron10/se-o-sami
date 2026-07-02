@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escuela N°42 · Aula Virtual de la Seño Samanta</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --violeta:#7c3aed; --rosa:#ec4899; --amarillo:#fbbf24;
+    --verde:#22c55e; --celeste:#38bdf8; --naranja:#fb923c;
+  }
+  body{
+    font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',sans-serif;
+    min-height:100vh;
+    background:linear-gradient(135deg,#4f46e5,#7c3aed 40%,#ec4899);
+    background-size:200% 200%;
+    animation:fondo 10s ease infinite;
+    display:flex; flex-direction:column; align-items:center;
+    padding:24px 16px 60px;
+    overflow-x:hidden;
+    color:#fff;
+  }
+  @keyframes fondo{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+  /* burbujas flotantes de fondo */
+  .burbuja{position:fixed; font-size:32px; opacity:.35; animation:flotar linear infinite; pointer-events:none; z-index:0;}
+  @keyframes flotar{
+    0%{transform:translateY(105vh) rotate(0deg)}
+    100%{transform:translateY(-15vh) rotate(360deg)}
+  }
+
+  header{position:relative; z-index:2; text-align:center; margin-bottom:10px;}
+  .escudo{
+    display:inline-block; background:#fff; color:var(--violeta);
+    border-radius:999px; padding:8px 22px; font-weight:bold; font-size:18px;
+    box-shadow:0 6px 0 rgba(0,0,0,.15);
+    animation:aparecer .6s ease both;
+  }
+  h1{
+    font-size:clamp(34px,7vw,64px);
+    margin:14px 0 4px;
+    text-shadow:3px 3px 0 rgba(0,0,0,.2);
+    animation:aparecer .6s .15s ease both;
+  }
+  h1 .arco{display:inline-block; animation:saltito 1.6s ease infinite;}
+  h1 .arco:nth-child(2){animation-delay:.1s}
+  h1 .arco:nth-child(3){animation-delay:.2s}
+  @keyframes saltito{0%,100%{transform:translateY(0)}30%{transform:translateY(-10px)}}
+  .seño{
+    font-size:clamp(18px,3.5vw,26px);
+    background:rgba(255,255,255,.18);
+    border:2px dashed rgba(255,255,255,.6);
+    border-radius:16px; padding:8px 18px; display:inline-block;
+    animation:aparecer .6s .3s ease both;
+  }
+  @keyframes aparecer{from{opacity:0; transform:translateY(24px) scale(.9)} to{opacity:1; transform:none}}
+
+  .tarjetas{
+    position:relative; z-index:2;
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:26px; width:min(880px,100%); margin-top:34px;
+  }
+  a.tarjeta{
+    text-decoration:none; color:#1e1b4b;
+    background:#fff; border-radius:28px; padding:30px 24px 26px;
+    text-align:center; position:relative; overflow:hidden;
+    box-shadow:0 10px 0 rgba(0,0,0,.18);
+    transition:transform .18s ease, box-shadow .18s ease;
+    animation:aparecer .7s .45s ease both;
+  }
+  a.tarjeta:nth-child(2){animation-delay:.6s}
+  a.tarjeta:nth-child(3){animation-delay:.75s}
+  a.tarjeta:hover{transform:translateY(-8px) rotate(-1deg); box-shadow:0 18px 0 rgba(0,0,0,.18);}
+  a.tarjeta:active{transform:translateY(2px);}
+  .tarjeta .emoji{
+    font-size:76px; display:block; margin-bottom:10px;
+    animation:bailar 2.4s ease infinite;
+  }
+  @keyframes bailar{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.12)}}
+  .tarjeta h2{font-size:30px; margin-bottom:6px;}
+  .tarjeta p{font-size:16px; color:#4b5563; line-height:1.4;}
+  .tarjeta .cinta{
+    position:absolute; top:16px; right:-38px; transform:rotate(40deg);
+    color:#fff; font-size:13px; font-weight:bold; padding:5px 44px;
+  }
+  .mate .cinta{background:var(--naranja);}
+  .natu .cinta{background:var(--verde);}
+  .juegos .cinta{background:var(--rosa);}
+  .boton{
+    display:inline-block; margin-top:14px; color:#fff; font-weight:bold;
+    padding:10px 26px; border-radius:999px; font-size:18px;
+    box-shadow:0 5px 0 rgba(0,0,0,.2);
+  }
+  .mate .boton{background:linear-gradient(90deg,var(--naranja),var(--rosa));}
+  .natu .boton{background:linear-gradient(90deg,var(--verde),var(--celeste));}
+  .juegos .boton{background:linear-gradient(90deg,var(--rosa),var(--violeta,#8b5cf6));}
+
+  footer{position:relative; z-index:2; margin-top:44px; text-align:center; font-size:15px; opacity:.9;}
+  footer .estrellas{font-size:22px; letter-spacing:6px; animation:brillar 1.5s ease infinite;}
+  @keyframes brillar{0%,100%{opacity:.6; transform:scale(1)}50%{opacity:1; transform:scale(1.15)}}
+</style>
+</head>
+<body>
+  <header>
+    <div class="escudo">🏫 Escuela N°42</div>
+    <h1><span class="arco">🌈</span> ¡Aprendemos Jugando! <span class="arco">🚀</span></h1>
+    <div class="seño">✨ Con la seño <strong>Samanta Da Luz</strong> · 5° Grado ✨</div>
+  </header>
+
+  <main class="tarjetas">
+    <a class="tarjeta mate" href="matematica.html">
+      <span class="cinta">¡A JUGAR!</span>
+      <span class="emoji">🧮</span>
+      <h2>Matemática</h2>
+      <p>Suma ➕ Resta ➖ Multiplicación ✖️ División ➗<br>¡Sumá puntos, estrellas y rachas de fuego!</p>
+      <span class="boton">Jugar ahora ▶</span>
+    </a>
+    <a class="tarjeta natu" href="naturales.html">
+      <span class="cinta">¡A EXPLORAR!</span>
+      <span class="emoji">🌍</span>
+      <h2>Ciencias Naturales</h2>
+      <p>La Tierra 🌎 El día y la noche 🌙 El sistema solar 🪐<br>Contaminación ♻️ y comer sano 🥦</p>
+      <span class="boton">Explorar ▶</span>
+    </a>
+    <a class="tarjeta juegos" href="juegos.html">
+      <span class="cinta">¡NUEVO!</span>
+      <span class="emoji">🎪</span>
+      <h2>Sala de Juegos</h2>
+      <p>Crucigramas ✏️ Verdadero o Falso 🤔 Sopa de letras 🔍<br>Memoria 🃏 Ahorcado 😄 ¡y Contrarreloj! ⏱️</p>
+      <span class="boton">¡A divertirse! ▶</span>
+    </a>
+  </main>
+
+  <footer>
+    <div class="estrellas">⭐ ⭐ ⭐</div>
+    <p>Hecho con ❤️ para los chicos y chicas de 5° grado</p>
+  </footer>
+
+<script>
+  // burbujas flotantes decorativas
+  const emojis = ['✏️','📐','🔢','🌟','🪐','🍎','💧','♻️','📚','🧪','➕','✖️','🌙','☀️'];
+  for (let i = 0; i < 16; i++) {
+    const b = document.createElement('div');
+    b.className = 'burbuja';
+    b.textContent = emojis[i % emojis.length];
+    b.style.left = Math.random() * 100 + 'vw';
+    b.style.fontSize = (22 + Math.random() * 26) + 'px';
+    b.style.animationDuration = (9 + Math.random() * 12) + 's';
+    b.style.animationDelay = -Math.random() * 12 + 's';
+    document.body.appendChild(b);
+  }
+</script>
+</body>
+</html>

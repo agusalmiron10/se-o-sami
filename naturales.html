@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌍 Ciencias Naturales · Escuela N°42</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --verde:#22c55e; --celeste:#38bdf8; --violeta:#8b5cf6;
+    --amarillo:#fbbf24; --naranja:#fb923c; --rojo:#ef4444; --tinta:#1e1b4b;
+  }
+  body{
+    font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',sans-serif;
+    min-height:100vh;
+    background:linear-gradient(135deg,#0ea5e9,#22c55e 55%,#84cc16);
+    background-size:200% 200%;
+    animation:fondo 14s ease infinite;
+    display:flex; flex-direction:column; align-items:center;
+    padding:18px 14px 60px; color:#fff; overflow-x:hidden;
+  }
+  @keyframes fondo{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+  .volver{
+    align-self:flex-start; text-decoration:none; color:#fff; font-weight:bold;
+    background:rgba(0,0,0,.25); padding:8px 16px; border-radius:999px; font-size:15px;
+    transition:transform .15s;
+  }
+  .volver:hover{transform:scale(1.08);}
+  h1{font-size:clamp(28px,6vw,48px); text-align:center; margin:8px 0 2px; text-shadow:3px 3px 0 rgba(0,0,0,.2);}
+  .sub{text-align:center; font-size:15px; opacity:.95; margin-bottom:16px;}
+
+  /* pestañas */
+  nav{
+    display:flex; gap:10px; flex-wrap:wrap; justify-content:center;
+    margin-bottom:20px; z-index:5;
+  }
+  nav button{
+    border:none; cursor:pointer; font-family:inherit; font-weight:bold;
+    font-size:15px; color:var(--tinta); background:#fff;
+    padding:10px 18px; border-radius:999px;
+    box-shadow:0 5px 0 rgba(0,0,0,.18); transition:transform .15s;
+  }
+  nav button:hover{transform:translateY(-4px);}
+  nav button.activa{
+    background:linear-gradient(90deg,#fbbf24,#fb923c); color:#fff;
+    transform:translateY(-4px) scale(1.05);
+  }
+
+  .seccion{display:none; width:min(760px,100%); animation:entrar .5s ease both;}
+  .seccion.visible{display:block;}
+  @keyframes entrar{from{opacity:0; transform:translateY(26px)} to{opacity:1; transform:none}}
+
+  .carta{
+    background:#fff; color:var(--tinta); border-radius:24px;
+    padding:24px 22px; margin-bottom:18px;
+    box-shadow:0 10px 0 rgba(0,0,0,.15);
+  }
+  .carta h2{font-size:26px; margin-bottom:10px;}
+  .carta h3{font-size:20px; margin:14px 0 6px;}
+  .carta p, .carta li{font-size:16px; line-height:1.55; color:#374151;}
+  .carta ul{padding-left:22px; margin:6px 0;}
+  .dato{
+    background:#fefce8; border-left:6px solid var(--amarillo);
+    border-radius:12px; padding:10px 14px; margin:12px 0; font-size:15px;
+  }
+
+  /* ====== DÍA Y NOCHE: escena animada ====== */
+  .escena-dia-noche{
+    position:relative; height:230px; border-radius:18px; overflow:hidden;
+    background:linear-gradient(#0f172a,#1e3a8a); margin:14px 0;
+  }
+  .sol-escena{
+    position:absolute; left:26px; top:50%; transform:translateY(-50%);
+    font-size:64px; animation:brillo-sol 2.5s ease infinite;
+    filter:drop-shadow(0 0 18px #fde047);
+  }
+  @keyframes brillo-sol{0%,100%{transform:translateY(-50%) scale(1)}50%{transform:translateY(-50%) scale(1.12)}}
+  .tierra-escena{
+    position:absolute; right:70px; top:50%; transform:translateY(-50%);
+    width:130px; height:130px; border-radius:50%;
+    background:linear-gradient(90deg,#38bdf8 0%, #22c55e 45%, #0c4a6e 55%, #082f49 100%);
+    box-shadow:inset -22px 0 30px rgba(0,0,0,.65), 0 0 24px rgba(56,189,248,.4);
+    animation:girar-tierra 8s linear infinite;
+    display:flex; align-items:center; justify-content:center;
+  }
+  @keyframes girar-tierra{from{transform:translateY(-50%) rotate(0deg)}to{transform:translateY(-50%) rotate(360deg)}}
+  .tierra-escena span{font-size:56px;}
+  .estrella-fija{position:absolute; color:#fff; animation:titilar 1.8s ease infinite;}
+  @keyframes titilar{0%,100%{opacity:.3}50%{opacity:1}}
+  .etiqueta-dia,.etiqueta-noche{
+    position:absolute; bottom:10px; font-weight:bold; font-size:14px;
+    background:rgba(255,255,255,.9); color:var(--tinta);
+    padding:4px 12px; border-radius:999px;
+  }
+  .etiqueta-dia{left:16px;} .etiqueta-noche{right:16px;}
+
+  /* ====== SISTEMA SOLAR ====== */
+  .cielo{
+    position:relative; height:min(78vw,460px); border-radius:18px; overflow:hidden;
+    background:radial-gradient(circle at center,#1e293b,#020617 75%); margin:14px 0;
+  }
+  .sol-centro{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    font-size:44px; z-index:3; animation:brillo-sol2 2.5s ease infinite;
+    filter:drop-shadow(0 0 22px #fde047); cursor:pointer; background:none; border:none;
+  }
+  @keyframes brillo-sol2{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.15)}}
+  .orbita{
+    position:absolute; left:50%; top:50%;
+    border:1px dashed rgba(255,255,255,.25); border-radius:50%;
+    transform:translate(-50%,-50%);
+    animation:orbitar linear infinite;
+  }
+  @keyframes orbitar{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+  .planeta{
+    position:absolute; top:-16px; left:50%; transform:translateX(-50%);
+    border:none; background:none; cursor:pointer; font-size:24px;
+    transition:transform .15s;
+  }
+  .planeta:hover{transform:translateX(-50%) scale(1.5);}
+  .info-planeta{
+    background:#f5f3ff; border-left:6px solid var(--violeta);
+    border-radius:12px; padding:12px 16px; margin-top:10px; min-height:70px;
+    font-size:15px;
+  }
+  .info-planeta b{font-size:17px;}
+
+  /* ====== quiz ====== */
+  .quiz .pregunta-quiz{font-size:18px; font-weight:bold; margin-bottom:12px;}
+  .quiz .resp{
+    display:block; width:100%; text-align:left; margin:8px 0;
+    border:3px solid #e5e7eb; background:#fafafa; color:var(--tinta);
+    font-family:inherit; font-size:16px; padding:11px 14px;
+    border-radius:14px; cursor:pointer; transition:transform .12s, border-color .12s;
+  }
+  .quiz .resp:hover{transform:translateX(6px); border-color:var(--celeste);}
+  .quiz .resp.bien{border-color:var(--verde); background:#f0fdf4; animation:pop .35s ease;}
+  .quiz .resp.mal{border-color:var(--rojo); background:#fef2f2; animation:temblar .35s ease;}
+  @keyframes pop{50%{transform:scale(1.04)}}
+  @keyframes temblar{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .quiz .estado{font-weight:bold; font-size:16px; min-height:26px; margin-top:10px;}
+  .btn-siguiente{
+    border:none; cursor:pointer; font-family:inherit; font-weight:bold; color:#fff;
+    font-size:16px; padding:11px 24px; border-radius:999px; margin-top:8px;
+    background:linear-gradient(90deg,#8b5cf6,#6d28d9);
+    box-shadow:0 5px 0 rgba(0,0,0,.2); transition:transform .15s;
+  }
+  .btn-siguiente:hover{transform:scale(1.06);}
+
+  /* ====== juego clasificar (basura / comida) ====== */
+  .item-clasificar{
+    font-size:52px; text-align:center; margin:6px 0 2px;
+    animation:saltito 1.6s ease infinite;
+  }
+  @keyframes saltito{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
+  .nombre-item{text-align:center; font-weight:bold; font-size:18px; margin-bottom:12px;}
+  .tachos{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .tacho{
+    border:none; cursor:pointer; font-family:inherit; border-radius:18px;
+    padding:16px 10px; font-size:16px; font-weight:bold; color:#fff;
+    box-shadow:0 6px 0 rgba(0,0,0,.2); transition:transform .15s;
+  }
+  .tacho:hover{transform:translateY(-5px) scale(1.03);}
+  .tacho .icono{display:block; font-size:36px; margin-bottom:4px;}
+  .tacho-verde{background:linear-gradient(135deg,#22c55e,#15803d);}
+  .tacho-negro{background:linear-gradient(135deg,#64748b,#334155);}
+  .tacho-azul{background:linear-gradient(135deg,#38bdf8,#0369a1);}
+  .tacho-rojo{background:linear-gradient(135deg,#fb923c,#dc2626);}
+  .marcador-mini{
+    text-align:center; font-weight:bold; font-size:16px; margin-top:12px;
+    background:#f0fdf4; border-radius:999px; padding:8px 14px; color:#166534;
+  }
+
+  /* nutrientes */
+  .nutrientes{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:10px;}
+  .nutri{
+    border-radius:16px; padding:14px; color:#fff; font-size:14px; line-height:1.45;
+    transition:transform .15s; cursor:default;
+  }
+  .nutri:hover{transform:translateY(-5px) rotate(-1deg);}
+  .nutri b{font-size:16px; display:block; margin-bottom:4px;}
+  .nutri .icono{font-size:32px; float:right; animation:saltito 2s ease infinite;}
+  .n1{background:linear-gradient(135deg,#f59e0b,#d97706);}
+  .n2{background:linear-gradient(135deg,#ef4444,#b91c1c);}
+  .n3{background:linear-gradient(135deg,#fbbf24,#ca8a04);}
+  .n4{background:linear-gradient(135deg,#22c55e,#15803d);}
+  .n5{background:linear-gradient(135deg,#38bdf8,#0284c7);}
+
+  .confeti{
+    position:fixed; top:-20px; font-size:22px; z-index:50; pointer-events:none;
+    animation:caer linear forwards;
+  }
+  @keyframes caer{to{transform:translateY(110vh) rotate(720deg); opacity:.6;}}
+</style>
+</head>
+<body>
+  <a class="volver" href="index.html">⬅ Volver al menú</a>
+  <h1>🌍 Exploradores de la Naturaleza</h1>
+  <p class="sub">Escuela N°42 · Seño Samanta Da Luz · 5° Grado</p>
+
+  <nav>
+    <button class="tab activa" data-sec="tierra">🌎 Día y Noche</button>
+    <button class="tab" data-sec="solar">🪐 Sistema Solar</button>
+    <button class="tab" data-sec="conta">♻️ Contaminación</button>
+    <button class="tab" data-sec="comida">🥦 Comer Sano</button>
+  </nav>
+
+  <!-- ================= TIERRA / DÍA Y NOCHE ================= -->
+  <section class="seccion visible" id="sec-tierra">
+    <div class="carta">
+      <h2>🌎 El planeta Tierra: el día y la noche</h2>
+      <p>La Tierra es nuestro hogar en el espacio. ¡Y nunca se queda quieta! Hace dos movimientos muy importantes:</p>
+      <ul>
+        <li><b>Rotación:</b> la Tierra gira sobre sí misma como un trompo 🌀. Da una vuelta completa en <b>24 horas</b> (¡un día!). Por eso existen el <b>día y la noche</b>.</li>
+        <li><b>Traslación:</b> la Tierra viaja alrededor del Sol 🛰️. Tarda <b>365 días</b> (¡un año!) y así se producen las <b>estaciones</b>: verano, otoño, invierno y primavera.</li>
+      </ul>
+      <div class="escena-dia-noche" id="escena-dn">
+        <span class="sol-escena">☀️</span>
+        <div class="tierra-escena"><span>🌎</span></div>
+        <span class="etiqueta-dia">☀️ Lado que mira al Sol = DÍA</span>
+        <span class="etiqueta-noche">🌙 Lado oscuro = NOCHE</span>
+      </div>
+      <div class="dato">💡 <b>Dato curioso:</b> cuando en Argentina es de día, en Japón es de noche… ¡porque están en lados opuestos del planeta!</div>
+    </div>
+    <div class="carta quiz" id="quiz-tierra"></div>
+  </section>
+
+  <!-- ================= SISTEMA SOLAR ================= -->
+  <section class="seccion" id="sec-solar">
+    <div class="carta">
+      <h2>🪐 El Sistema Solar</h2>
+      <p>El Sistema Solar está formado por el <b>Sol</b> (una estrella gigante 🌟) y <b>8 planetas</b> que giran a su alrededor. ¡Tocá cada planeta para conocerlo!</p>
+      <div class="cielo" id="cielo"></div>
+      <div class="info-planeta" id="info-planeta">👆 <b>Tocá un planeta</b> (o el Sol) para descubrir sus secretos…</div>
+      <div class="dato">💡 Para acordarte el orden: <b>M</b>ercurio, <b>V</b>enus, <b>T</b>ierra, <b>M</b>arte, <b>J</b>úpiter, <b>S</b>aturno, <b>U</b>rano y <b>N</b>eptuno.</div>
+    </div>
+    <div class="carta quiz" id="quiz-solar"></div>
+  </section>
+
+  <!-- ================= CONTAMINACIÓN ================= -->
+  <section class="seccion" id="sec-conta">
+    <div class="carta">
+      <h2>♻️ Contaminación ambiental: ¡cuidemos la Tierra!</h2>
+      <p>La <b>contaminación</b> es cuando ensuciamos el ambiente con cosas que le hacen daño. Hay varios tipos:</p>
+      <ul>
+        <li>🏭 <b>Del aire:</b> humo de fábricas, autos y quema de basura.</li>
+        <li>💧 <b>Del agua:</b> basura y productos químicos en ríos, lagos y mares.</li>
+        <li>🗑️ <b>Del suelo:</b> tirar residuos en la tierra, pilas y plásticos que tardan cientos de años en desaparecer.</li>
+        <li>📢 <b>Sonora:</b> ruidos muy fuertes que molestan a personas y animales.</li>
+      </ul>
+      <h3>🌱 Las 3 R para ayudar al planeta</h3>
+      <ul>
+        <li><b>Reducir:</b> usar menos cosas descartables.</li>
+        <li><b>Reutilizar:</b> darle una nueva vida a las cosas (¡un frasco puede ser un lapicero!).</li>
+        <li><b>Reciclar:</b> separar los residuos para que se transformen en cosas nuevas.</li>
+      </ul>
+    </div>
+    <div class="carta" id="juego-basura">
+      <h2>🗑️ Juego: ¡Cada residuo a su tacho!</h2>
+      <p>Mirá el residuo y elegí el tacho correcto. ♻️ Los <b>reciclables</b> (papel, vidrio, plástico, lata) van al verde. 🍌 Los <b>restos de comida y demás</b> van al negro.</p>
+      <div class="item-clasificar" id="item-basura">🍌</div>
+      <div class="nombre-item" id="nombre-basura">Cáscara de banana</div>
+      <div class="tachos">
+        <button class="tacho tacho-verde" data-tacho="reciclable"><span class="icono">♻️</span>Reciclables</button>
+        <button class="tacho tacho-negro" data-tacho="resto"><span class="icono">🗑️</span>Restos / Basura</button>
+      </div>
+      <div class="marcador-mini" id="marcador-basura">Aciertos: 0 de 0</div>
+    </div>
+    <div class="carta quiz" id="quiz-conta"></div>
+  </section>
+
+  <!-- ================= ALIMENTACIÓN ================= -->
+  <section class="seccion" id="sec-comida">
+    <div class="carta">
+      <h2>🥦 Comer sano y comer rico</h2>
+      <p>Los alimentos nos dan <b>nutrientes</b>: sustancias que nuestro cuerpo necesita para crecer, jugar, pensar y entrenar. ¡Conocelos!</p>
+      <div class="nutrientes">
+        <div class="nutri n1"><span class="icono">🍞</span><b>Carbohidratos</b>¡Son el combustible! ⛽ Dan la energía para correr y jugar. Están en el pan, las pastas, el arroz y las papas.</div>
+        <div class="nutri n2"><span class="icono">🍗</span><b>Proteínas</b>¡Son los ladrillos! 🧱 Construyen músculos y nos hacen crecer. Están en la carne, el pollo, el pescado, los huevos y la leche.</div>
+        <div class="nutri n3"><span class="icono">🥑</span><b>Grasas saludables</b>Son energía de reserva y cuidan el cerebro 🧠. Están en la palta, los frutos secos y el aceite de oliva. ¡Con moderación!</div>
+        <div class="nutri n4"><span class="icono">🍎</span><b>Vitaminas y minerales</b>¡Son los defensores! 🛡️ Protegen el cuerpo de enfermedades. Están en frutas y verduras de todos los colores.</div>
+        <div class="nutri n5"><span class="icono">💧</span><b>Agua</b>¡Súper importante! Más de la mitad de tu cuerpo es agua. Hay que tomar entre 6 y 8 vasos por día, ¡y más cuando entrenás! 🏃</div>
+      </div>
+      <div class="dato">💡 <b>Plato saludable:</b> la mitad del plato con verduras y frutas 🥗, un cuarto con carbohidratos 🍚 y un cuarto con proteínas 🍗. Las golosinas y gaseosas son solo para de vez en cuando 🍭.</div>
+    </div>
+    <div class="carta" id="juego-comida">
+      <h2>🍽️ Juego: ¿Qué nutriente aporta?</h2>
+      <p>Mirá el alimento y elegí qué aporta principalmente. ¡A ver cuánto sabés!</p>
+      <div class="item-clasificar" id="item-comida">🍞</div>
+      <div class="nombre-item" id="nombre-comida">Pan</div>
+      <div class="tachos">
+        <button class="tacho tacho-rojo" data-grupo="carbo"><span class="icono">⛽</span>Carbohidratos (energía)</button>
+        <button class="tacho tacho-azul" data-grupo="prote"><span class="icono">🧱</span>Proteínas (crecer)</button>
+        <button class="tacho tacho-verde" data-grupo="vita"><span class="icono">🛡️</span>Vitaminas (proteger)</button>
+        <button class="tacho tacho-negro" data-grupo="ocasional"><span class="icono">🍭</span>¡Solo de vez en cuando!</button>
+      </div>
+      <div class="marcador-mini" id="marcador-comida">Aciertos: 0 de 0</div>
+    </div>
+    <div class="carta quiz" id="quiz-comida"></div>
+  </section>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const azar = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+  /* ---------- pestañas ---------- */
+  document.querySelectorAll('nav .tab').forEach(tab => {
+    tab.onclick = () => {
+      document.querySelectorAll('nav .tab').forEach(t => t.classList.remove('activa'));
+      document.querySelectorAll('.seccion').forEach(s => s.classList.remove('visible'));
+      tab.classList.add('activa');
+      const sec = $('sec-' + tab.dataset.sec);
+      sec.classList.add('visible');
+      sec.style.animation = 'none'; void sec.offsetWidth; sec.style.animation = '';
+    };
+  });
+
+  /* ---------- sonidos ---------- */
+  let audioCtx = null;
+  function tono(frec, dur, tipo = 'sine', vol = .13){
+    try{
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = tipo; o.frequency.value = frec;
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    }catch(e){}
+  }
+  const sonidoBien = () => { tono(523,.12); setTimeout(()=>tono(659,.12),110); setTimeout(()=>tono(784,.18),220); };
+  const sonidoMal  = () => tono(180,.28,'sawtooth',.07);
+
+  function confeti(cantidad){
+    const cosas = ['🎉','⭐','✨','🎊','🌟'];
+    for (let i = 0; i < cantidad; i++){
+      const c = document.createElement('div');
+      c.className = 'confeti';
+      c.textContent = cosas[azar(0, cosas.length - 1)];
+      c.style.left = azar(0, 100) + 'vw';
+      c.style.animationDuration = (1.6 + Math.random() * 1.6) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3500);
+    }
+  }
+
+  /* ---------- estrellas del cielo día/noche ---------- */
+  const escena = $('escena-dn');
+  for (let i = 0; i < 14; i++){
+    const e = document.createElement('span');
+    e.className = 'estrella-fija'; e.textContent = '✦';
+    e.style.left = (45 + Math.random() * 52) + '%';
+    e.style.top = Math.random() * 80 + '%';
+    e.style.fontSize = (8 + Math.random() * 8) + 'px';
+    e.style.animationDelay = Math.random() * 2 + 's';
+    escena.appendChild(e);
+  }
+
+  /* ---------- sistema solar animado ---------- */
+  const planetas = [
+    { n:'Mercurio', e:'🟤', r:12, v:5,  info:'Es el más cercano al Sol y el más chiquito. ¡Un año ahí dura solo 88 días!' },
+    { n:'Venus',    e:'🟡', r:19, v:8,  info:'¡Es el planeta más caliente de todos! Brilla tanto que se lo llama "el lucero".' },
+    { n:'Tierra',   e:'🌎', r:26, v:11, info:'¡Nuestro hogar! Es el único planeta con agua líquida y vida conocida. 💙' },
+    { n:'Marte',    e:'🔴', r:33, v:14, info:'El planeta rojo. Los robots exploradores lo visitan buscando señales de vida.' },
+    { n:'Júpiter',  e:'🟠', r:40, v:18, info:'¡El gigante! Es el planeta más grande: adentro entrarían más de 1.300 Tierras.' },
+    { n:'Saturno',  e:'🪐', r:47, v:22, info:'Famoso por sus hermosos anillos, hechos de hielo y rocas.' },
+    { n:'Urano',    e:'🔵', r:54, v:26, info:'Es celeste y gira "acostado", ¡como una pelota rodando!' },
+    { n:'Neptuno',  e:'🔷', r:61, v:30, info:'El más lejano y ventoso: sus vientos son los más fuertes del Sistema Solar.' }
+  ];
+  const cielo = $('cielo');
+  planetas.forEach(p => {
+    const orb = document.createElement('div');
+    orb.className = 'orbita';
+    orb.style.width = orb.style.height = (p.r * 2) + '%';
+    orb.style.animationDuration = p.v + 's';
+    const btn = document.createElement('button');
+    btn.className = 'planeta';
+    btn.textContent = p.e;
+    btn.title = p.n;
+    btn.onclick = () => {
+      $('info-planeta').innerHTML = `${p.e} <b>${p.n}:</b> ${p.info}`;
+      tono(600, .1);
+    };
+    orb.appendChild(btn);
+    cielo.appendChild(orb);
+  });
+  const solBtn = document.createElement('button');
+  solBtn.className = 'sol-centro'; solBtn.textContent = '☀️'; solBtn.title = 'El Sol';
+  solBtn.onclick = () => {
+    $('info-planeta').innerHTML = '☀️ <b>El Sol:</b> ¡es una estrella! Nos da luz y calor. Es tan grande que adentro entrarían más de un millón de Tierras. 🤯';
+    tono(700, .1);
+  };
+  cielo.appendChild(solBtn);
+
+  /* ---------- motor de quiz reutilizable ----------
+     Sortea 5 preguntas del banco y mezcla las opciones:
+     ¡cada ronda es distinta! */
+  function crearQuiz(contenedor, titulo, banco){
+    const cont = $(contenedor);
+    const barajar = arr => [...arr].sort(() => Math.random() - .5);
+    const POR_RONDA = 5;
+    let preguntas = [], indice = 0, aciertos = 0, respondida = false;
+
+    function nuevaRonda(){
+      preguntas = barajar(banco).slice(0, POR_RONDA).map(p => {
+        const textoCorrecto = p.opciones[p.correcta];
+        const opciones = barajar(p.opciones);
+        return { q: p.q, opciones, correcta: opciones.indexOf(textoCorrecto) };
+      });
+      indice = 0; aciertos = 0;
+      pintar();
+    }
+
+    function pintar(){
+      respondida = false;
+      const p = preguntas[indice];
+      cont.innerHTML = `
+        <h2>${titulo}</h2>
+        <p class="pregunta-quiz">Pregunta ${indice + 1} de ${preguntas.length}: ${p.q}</p>
+        ${p.opciones.map((op, i) => `<button class="resp" data-i="${i}">${op}</button>`).join('')}
+        <div class="estado"></div>`;
+      cont.querySelectorAll('.resp').forEach(btn => {
+        btn.onclick = () => {
+          if (respondida) return;
+          respondida = true;
+          const bien = +btn.dataset.i === p.correcta;
+          if (bien){ aciertos++; btn.classList.add('bien'); sonidoBien(); confeti(8); }
+          else {
+            btn.classList.add('mal'); sonidoMal();
+            cont.querySelector(`.resp[data-i="${p.correcta}"]`).classList.add('bien');
+          }
+          const estado = cont.querySelector('.estado');
+          estado.style.color = bien ? '#15803d' : '#b91c1c';
+          estado.textContent = bien ? '¡Correcto! 🎉' : '¡Casi! Fijate la respuesta verde 💡';
+          const btnSig = document.createElement('button');
+          btnSig.className = 'btn-siguiente';
+          btnSig.textContent = indice + 1 < preguntas.length ? 'Siguiente ➡' : 'Ver resultado 🏁';
+          btnSig.onclick = () => { indice++; indice < preguntas.length ? pintar() : final(); };
+          cont.appendChild(btnSig);
+        };
+      });
+    }
+    function final(){
+      const perfecto = aciertos === preguntas.length;
+      if (aciertos >= preguntas.length - 1) confeti(30);
+      cont.innerHTML = `
+        <h2>${titulo}</h2>
+        <p class="pregunta-quiz" style="font-size:22px">${perfecto ? '🏆 ¡PERFECTO!' : aciertos >= preguntas.length / 2 ? '🎉 ¡Muy bien!' : '💪 ¡Buen intento!'}</p>
+        <p>Acertaste <b>${aciertos} de ${preguntas.length}</b> preguntas.
+        ${perfecto ? '¡La seño Samanta va a estar re orgullosa! 💜' : '¡Volvé a leer la lección y probá de nuevo!'}</p>
+        <button class="btn-siguiente">🔁 Jugar de nuevo (¡preguntas nuevas!)</button>`;
+      cont.querySelector('.btn-siguiente').onclick = nuevaRonda;
+    }
+    nuevaRonda();
+  }
+
+  crearQuiz('quiz-tierra', '📝 Mini desafío: Día y Noche', [
+    { q:'¿Cuánto tarda la Tierra en girar sobre sí misma (rotación)?',
+      opciones:['⏰ 24 horas (un día)','📅 365 días (un año)','🕐 1 hora','🌙 Una semana'], correcta:0 },
+    { q:'¿Por qué existen el día y la noche?',
+      opciones:['Porque el Sol se apaga de noche','Porque la Tierra gira sobre sí misma y el Sol ilumina un lado por vez','Porque la Luna tapa al Sol todas las noches','Porque las nubes tapan la luz'], correcta:1 },
+    { q:'El movimiento de la Tierra alrededor del Sol se llama…',
+      opciones:['Rotación','Vibración','Traslación','Gravitación'], correcta:2 },
+    { q:'¿Qué producen los 365 días de viaje alrededor del Sol?',
+      opciones:['Los terremotos','Las mareas','El arcoíris','Las estaciones del año'], correcta:3 },
+    { q:'Si en Argentina es de día, del otro lado del planeta es…',
+      opciones:['De noche 🌙','También de día ☀️','Siempre invierno ❄️','No hay otro lado'], correcta:0 },
+    { q:'¿Qué forma tiene la Tierra?',
+      opciones:['Cuadrada','Redondeada, como una esfera 🌎','De triángulo','Plana como una pizza'], correcta:1 },
+    { q:'La Tierra gira sobre sí misma como…',
+      opciones:['Un trompo 🌀','Una pelota que rebota','Un auto que frena','Una hoja que cae'], correcta:0 },
+    { q:'Mientras acá dormimos de noche, del otro lado del mundo los chicos…',
+      opciones:['Están en la escuela, de día ☀️','También duermen','No existen','Están todos de vacaciones'], correcta:0 },
+    { q:'¿Cuánto tarda la Tierra en dar una vuelta completa alrededor del Sol?',
+      opciones:['Un día','Una hora','365 días (¡un año!) 📅','Un mes'], correcta:2 }
+  ]);
+
+  crearQuiz('quiz-solar', '📝 Mini desafío: Sistema Solar', [
+    { q:'¿Qué es el Sol?',
+      opciones:['Un planeta gigante','Una estrella 🌟','Una luna muy brillante','Un cometa'], correcta:1 },
+    { q:'¿Cuántos planetas tiene el Sistema Solar?',
+      opciones:['5','12','8','100'], correcta:2 },
+    { q:'¿Cuál es el planeta más grande?',
+      opciones:['Júpiter 🟠','Mercurio 🟤','La Tierra 🌎','Marte 🔴'], correcta:0 },
+    { q:'¿Cuál es el famoso "planeta rojo"?',
+      opciones:['Venus','Saturno','Neptuno','Marte 🔴'], correcta:3 },
+    { q:'¿Qué planeta tiene anillos hermosos de hielo y rocas?',
+      opciones:['La Tierra','Saturno 🪐','Mercurio','Venus'], correcta:1 },
+    { q:'¿Cuál es el planeta más cercano al Sol?',
+      opciones:['Neptuno','La Tierra','Júpiter','Mercurio 🟤'], correcta:3 },
+    { q:'¿En qué planeta vivimos?',
+      opciones:['En la Tierra 🌎','En Marte','En la Luna','En Venus'], correcta:0 },
+    { q:'El planeta que gira "acostado", como una pelota que rueda, es…',
+      opciones:['Marte','Urano 🔵','Venus','Saturno'], correcta:1 },
+    { q:'¿Qué nos da el Sol?',
+      opciones:['Lluvia y viento','Luz y calor ☀️','Frío y nieve','Nada'], correcta:1 },
+    { q:'¿Cuál es el planeta más lejano al Sol?',
+      opciones:['Neptuno 🔷','Mercurio','La Tierra','Marte'], correcta:0 }
+  ]);
+
+  crearQuiz('quiz-conta', '📝 Mini desafío: Cuidamos el Planeta', [
+    { q:'¿Qué son las 3 R?',
+      opciones:['Reducir, Reutilizar y Reciclar ♻️','Romper, Rayar y Rasgar','Reír, Rezar y Rendirse','Rojo, Rosa y Rubí'], correcta:0 },
+    { q:'El humo de autos y fábricas contamina principalmente…',
+      opciones:['El espacio','La Luna','El aire 🏭','Los libros'], correcta:2 },
+    { q:'¿Qué podemos hacer con un frasco de vidrio vacío?',
+      opciones:['Tirarlo al río','Reutilizarlo como lapicero o reciclarlo ♻️','Enterrarlo en la plaza','Romperlo en la calle'], correcta:1 },
+    { q:'¿Dónde hay que tirar los papeles cuando estamos en la calle?',
+      opciones:['Al piso','A un charco','Detrás de un árbol','En el cesto de basura 🗑️'], correcta:3 },
+    { q:'Tirar basura a los ríos y mares daña a…',
+      opciones:['Los peces y todos los seres vivos 🐟','Nadie','Solo a los barcos','Solo a las nubes'], correcta:0 },
+    { q:'Los ruidos muy fuertes producen contaminación…',
+      opciones:['Del suelo','Sonora 📢','Del agua','Espacial'], correcta:1 },
+    { q:'¿Cuánto puede tardar una botella de plástico en desaparecer?',
+      opciones:['Un día','Una semana','Cientos de años 😱','Un mes'], correcta:2 },
+    { q:'"Reutilizar" significa…',
+      opciones:['Tirar todo a la basura','Comprar más cosas','Quemar los residuos','Darle una nueva vida a las cosas ✨'], correcta:3 },
+    { q:'Para ir a un lugar cerquita, en vez de usar el auto conviene…',
+      opciones:['Caminar o ir en bici 🚲','Usar dos autos','Ir en avión','Quedarse en casa para siempre'], correcta:0 },
+    { q:'¿Dónde hay que llevar las pilas gastadas?',
+      opciones:['Al tacho de comida','Al río','A puntos especiales de recolección 🔋','Al jardín'], correcta:2 }
+  ]);
+
+  crearQuiz('quiz-comida', '📝 Mini desafío: Alimentación', [
+    { q:'¿Qué nos aportan principalmente los carbohidratos (pan, pastas, arroz)?',
+      opciones:['Energía para jugar y correr ⛽','Sueño','Fuerza en el pelo','Nada'], correcta:0 },
+    { q:'Las proteínas (carne, huevos, leche) sirven para…',
+      opciones:['Ver en la oscuridad','Crecer y formar los músculos 🧱','Volar','Dormir mejor'], correcta:1 },
+    { q:'¿Cuántos vasos de agua conviene tomar por día?',
+      opciones:['Ninguno','1 por semana','Entre 6 y 8 💧','Solo cuando llueve'], correcta:2 },
+    { q:'¿Dónde encontramos muchas vitaminas y minerales?',
+      opciones:['En las golosinas','En las gaseosas','En las papas fritas','En las frutas y verduras 🍎🥦'], correcta:3 },
+    { q:'Las golosinas y gaseosas se comen…',
+      opciones:['Solo de vez en cuando 🍭','En todas las comidas','En el desayuno siempre','En vez de la cena'], correcta:0 },
+    { q:'En el plato saludable, la mitad del plato debería tener…',
+      opciones:['Golosinas','Verduras y frutas 🥗','Solo fideos','Gaseosa'], correcta:1 },
+    { q:'La palta y los frutos secos tienen…',
+      opciones:['Grasas saludables 🥑','Azúcar solamente','Agua con gas','Nada de nutrientes'], correcta:0 },
+    { q:'Antes de entrenar o hacer deporte conviene…',
+      opciones:['No tomar nada','Comer muchas golosinas','Estar bien hidratado tomando agua 💧','Cenar el doble'], correcta:2 },
+    { q:'El desayuno es importante porque…',
+      opciones:['Nos hace dormir','Nos da energía para empezar el día ☀️','Es la comida más aburrida','No sirve para nada'], correcta:1 },
+    { q:'¿Qué bebida es la mejor para acompañar todas las comidas?',
+      opciones:['Gaseosa','Jugo con mucha azúcar','Café doble','Agua 💧'], correcta:3 }
+  ]);
+
+  /* ---------- juego clasificar residuos ---------- */
+  const residuos = [
+    { e:'🍌', n:'Cáscara de banana', t:'resto' },
+    { e:'📰', n:'Diario viejo', t:'reciclable' },
+    { e:'🍾', n:'Botella de vidrio', t:'reciclable' },
+    { e:'🥤', n:'Botella de plástico', t:'reciclable' },
+    { e:'🍎', n:'Resto de manzana', t:'resto' },
+    { e:'🥫', n:'Lata de conserva', t:'reciclable' },
+    { e:'🦴', n:'Huesito de pollo', t:'resto' },
+    { e:'📦', n:'Caja de cartón', t:'reciclable' },
+    { e:'🍂', n:'Hojas secas', t:'resto' },
+    { e:'🧻', n:'Papel usado y sucio', t:'resto' }
+  ];
+  montarClasificador('juego-basura', residuos, 'item-basura', 'nombre-basura', 'marcador-basura', 'data-tacho', r => r.t);
+
+  /* ---------- juego clasificar alimentos ---------- */
+  const alimentos = [
+    { e:'🍞', n:'Pan', t:'carbo' },
+    { e:'🍝', n:'Fideos', t:'carbo' },
+    { e:'🍚', n:'Arroz', t:'carbo' },
+    { e:'🥔', n:'Papa', t:'carbo' },
+    { e:'🍗', n:'Pollo', t:'prote' },
+    { e:'🥚', n:'Huevo', t:'prote' },
+    { e:'🐟', n:'Pescado', t:'prote' },
+    { e:'🥛', n:'Leche', t:'prote' },
+    { e:'🍎', n:'Manzana', t:'vita' },
+    { e:'🥦', n:'Brócoli', t:'vita' },
+    { e:'🥕', n:'Zanahoria', t:'vita' },
+    { e:'🍊', n:'Naranja', t:'vita' },
+    { e:'🍭', n:'Chupetín', t:'ocasional' },
+    { e:'🥤', n:'Gaseosa', t:'ocasional' },
+    { e:'🍟', n:'Papas fritas', t:'ocasional' },
+    { e:'🍫', n:'Chocolate', t:'ocasional' }
+  ];
+  montarClasificador('juego-comida', alimentos, 'item-comida', 'nombre-comida', 'marcador-comida', 'data-grupo', a => a.t);
+
+  function montarClasificador(idCarta, items, idItem, idNombre, idMarcador, atributo, correctoDe){
+    let actual = null, aciertos = 0, jugadas = 0, bloqueado = false;
+    const carta = $(idCarta);
+
+    function siguiente(){
+      bloqueado = false;
+      actual = items[azar(0, items.length - 1)];
+      $(idItem).textContent = actual.e;
+      $(idNombre).textContent = actual.n;
+    }
+    carta.querySelectorAll('.tacho').forEach(btn => {
+      btn.onclick = () => {
+        if (bloqueado || !actual) return;
+        bloqueado = true;
+        jugadas++;
+        const eleccion = btn.getAttribute(atributo);
+        const bien = eleccion === correctoDe(actual);
+        if (bien){ aciertos++; sonidoBien(); confeti(6); $(idNombre).textContent = '¡Muy bien! 🎉'; }
+        else { sonidoMal(); $(idNombre).textContent = '¡Ups! Ese no era 😅'; }
+        $(idMarcador).textContent = `Aciertos: ${aciertos} de ${jugadas}` + (aciertos >= 10 ? ' 🏆 ¡Sos experto/a!' : '');
+        setTimeout(siguiente, 900);
+      };
+    });
+    siguiente();
+  }
+})();
+</script>
+</body>
+</html>

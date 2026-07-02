@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎪 Sala de Juegos · Escuela N°42</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --violeta:#8b5cf6; --rosa:#ec4899; --amarillo:#fbbf24; --verde:#22c55e;
+    --celeste:#38bdf8; --naranja:#fb923c; --rojo:#ef4444; --tinta:#1e1b4b;
+  }
+  body{
+    font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',sans-serif;
+    min-height:100vh;
+    background:linear-gradient(300deg,#ff6b6b,#feca57,#48dbfb,#ff9ff3,#a29bfe,#55efc4);
+    background-size:400% 400%;
+    animation:fondo 16s ease infinite;
+    display:flex; flex-direction:column; align-items:center;
+    padding:18px 14px 60px; color:#fff; overflow-x:hidden;
+  }
+  @keyframes fondo{0%,100%{background-position:0% 50%}25%{background-position:50% 100%}50%{background-position:100% 50%}75%{background-position:50% 0%}}
+
+  .burbuja{position:fixed; opacity:.3; animation:flotar linear infinite; pointer-events:none; z-index:0;}
+  @keyframes flotar{0%{transform:translateY(105vh) rotate(0)}100%{transform:translateY(-15vh) rotate(360deg)}}
+
+  .volver{
+    align-self:flex-start; text-decoration:none; color:#fff; font-weight:bold;
+    background:rgba(0,0,0,.3); padding:8px 16px; border-radius:999px; font-size:15px;
+    transition:transform .15s; z-index:5;
+  }
+  .volver:hover{transform:scale(1.08);}
+  h1{
+    font-size:clamp(30px,6.5vw,54px); text-align:center; margin:6px 0 2px; z-index:2;
+    background:linear-gradient(90deg,#fff,#fde047,#fff,#a5f3fc,#fff);
+    background-size:300% 100%; -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; animation:arcoiris 4s linear infinite;
+    filter:drop-shadow(3px 3px 0 rgba(0,0,0,.25));
+  }
+  @keyframes arcoiris{to{background-position:300% 0}}
+  .sub{text-align:center; font-size:15px; margin-bottom:16px; z-index:2; text-shadow:1px 1px 0 rgba(0,0,0,.25);}
+
+  /* ------ hub de juegos ------ */
+  .hub{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:18px; width:min(880px,100%); z-index:2;
+  }
+  .juego-card{
+    border:none; cursor:pointer; font-family:inherit; color:#fff;
+    border-radius:24px; padding:22px 14px 18px; text-align:center;
+    box-shadow:0 8px 0 rgba(0,0,0,.2); transition:transform .18s;
+    animation:aparecer .5s ease both;
+  }
+  .juego-card:nth-child(2){animation-delay:.08s}.juego-card:nth-child(3){animation-delay:.16s}
+  .juego-card:nth-child(4){animation-delay:.24s}.juego-card:nth-child(5){animation-delay:.32s}
+  .juego-card:nth-child(6){animation-delay:.4s}
+  @keyframes aparecer{from{opacity:0; transform:translateY(24px) scale(.9)}to{opacity:1; transform:none}}
+  .juego-card:hover{transform:translateY(-8px) rotate(-2deg) scale(1.04);}
+  .juego-card .icono{font-size:52px; display:block; margin-bottom:8px; animation:bailar 2.2s ease infinite;}
+  @keyframes bailar{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.15)}}
+  .juego-card h2{font-size:20px; margin-bottom:4px;}
+  .juego-card p{font-size:13px; opacity:.95; line-height:1.35;}
+  .g-vf{background:linear-gradient(135deg,#22c55e,#0d9488);}
+  .g-cruci{background:linear-gradient(135deg,#8b5cf6,#6d28d9);}
+  .g-sopa{background:linear-gradient(135deg,#f59e0b,#dc2626);}
+  .g-memo{background:linear-gradient(135deg,#ec4899,#be185d);}
+  .g-ahorcado{background:linear-gradient(135deg,#38bdf8,#1d4ed8);}
+  .g-rapido{background:linear-gradient(135deg,#f43f5e,#7c3aed);}
+
+  /* ------ paneles de juego ------ */
+  .panel{
+    background:#fff; color:var(--tinta); border-radius:26px;
+    width:min(720px,100%); padding:24px 20px 28px;
+    box-shadow:0 10px 0 rgba(0,0,0,.18); z-index:2;
+    animation:aparecer .45s ease both;
+  }
+  .oculto{display:none !important;}
+  .panel h2{font-size:24px; text-align:center; margin-bottom:4px;}
+  .panel .mini{text-align:center; font-size:14px; color:#6b7280; margin-bottom:14px;}
+  .btn{
+    border:none; cursor:pointer; font-family:inherit; font-weight:bold; color:#fff;
+    font-size:16px; padding:11px 22px; border-radius:999px;
+    box-shadow:0 5px 0 rgba(0,0,0,.2); transition:transform .15s;
+  }
+  .btn:hover{transform:scale(1.06);}
+  .btn:active{transform:translateY(2px);}
+  .btn-verde{background:linear-gradient(90deg,#22c55e,#16a34a);}
+  .btn-violeta{background:linear-gradient(90deg,#8b5cf6,#6d28d9);}
+  .btn-naranja{background:linear-gradient(90deg,#fb923c,#ea580c);}
+  .btn-gris{background:linear-gradient(90deg,#94a3b8,#64748b);}
+  .fila-botones{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;}
+  .volver-hub{margin:0 auto 14px; display:block;}
+  .marcador-chips{display:flex; justify-content:center; gap:8px; flex-wrap:wrap; font-size:14px; font-weight:bold; margin-bottom:12px;}
+  .chip{background:#f3f0ff; border-radius:999px; padding:5px 13px;}
+  .estado-juego{text-align:center; font-weight:bold; font-size:17px; min-height:26px; margin-top:12px;}
+  @keyframes pop{50%{transform:scale(1.06)}}
+  @keyframes temblar{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .temblor{animation:temblar .35s ease;}
+  .popup{animation:pop .35s ease;}
+
+  /* ------ V/F ------ */
+  .afirmacion{
+    font-size:clamp(19px,4vw,24px); font-weight:bold; text-align:center;
+    background:#fefce8; border:3px dashed var(--amarillo); border-radius:18px;
+    padding:22px 16px; margin:10px 0 16px; line-height:1.4;
+  }
+  .botones-vf{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .btn-vf{
+    border:none; cursor:pointer; font-family:inherit; font-weight:bold; color:#fff;
+    font-size:24px; padding:20px 10px; border-radius:20px;
+    box-shadow:0 7px 0 rgba(0,0,0,.2); transition:transform .13s;
+  }
+  .btn-vf:hover{transform:translateY(-4px) scale(1.03);}
+  .btn-v{background:linear-gradient(135deg,#22c55e,#15803d);}
+  .btn-f{background:linear-gradient(135deg,#ef4444,#b91c1c);}
+  .explicacion{
+    font-size:15px; background:#f0f9ff; border-left:6px solid var(--celeste);
+    border-radius:12px; padding:10px 14px; margin-top:12px;
+  }
+
+  /* ------ crucigrama ------ */
+  .cruci-grid{display:grid; gap:3px; justify-content:center; margin:12px 0;}
+  .celda{
+    position:relative; aspect-ratio:1; border-radius:6px;
+    background:#ede9fe; border:2px solid #c4b5fd;
+  }
+  .celda.negra{background:transparent; border:none;}
+  .celda input{
+    width:100%; height:100%; border:none; background:transparent; text-align:center;
+    font-family:inherit; font-weight:bold; font-size:clamp(13px,2.6vw,20px);
+    color:var(--tinta); text-transform:uppercase; border-radius:6px; outline:none;
+  }
+  .celda input:focus{background:#fde68a;}
+  .celda.ok{background:#bbf7d0; border-color:#22c55e; animation:pop .3s ease;}
+  .celda.mal{background:#fecaca; border-color:#ef4444;}
+  .celda .num{position:absolute; top:1px; left:3px; font-size:9px; font-weight:bold; color:#7c3aed; pointer-events:none;}
+  .pistas{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin-top:8px;}
+  .pistas h3{font-size:16px; margin-bottom:4px; color:#6d28d9;}
+  .pistas li{font-size:14px; line-height:1.5; color:#374151; margin-left:18px;}
+
+  /* ------ sopa de letras ------ */
+  .sopa-grid{display:grid; gap:2px; justify-content:center; margin:12px 0; user-select:none;}
+  .sopa-celda{
+    aspect-ratio:1; display:flex; align-items:center; justify-content:center;
+    background:#fff7ed; border:2px solid #fed7aa; border-radius:6px;
+    font-weight:bold; font-size:clamp(11px,2.4vw,17px); cursor:pointer;
+    transition:transform .1s, background .15s;
+  }
+  .sopa-celda:hover{transform:scale(1.12); background:#fde68a;}
+  .sopa-celda.sel{background:#fbbf24; color:#fff; transform:scale(1.1);}
+  .f0{background:#86efac !important}.f1{background:#93c5fd !important}.f2{background:#f9a8d4 !important}
+  .f3{background:#fcd34d !important}.f4{background:#c4b5fd !important}.f5{background:#67e8f9 !important}
+  .f6{background:#fdba74 !important}.f7{background:#bef264 !important}
+  .lista-palabras{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:8px;}
+  .palabra-chip{
+    font-size:14px; font-weight:bold; background:#fff7ed; border:2px solid #fb923c;
+    color:#9a3412; padding:4px 12px; border-radius:999px;
+  }
+  .palabra-chip.encontrada{text-decoration:line-through; opacity:.55; background:#dcfce7; border-color:#22c55e; color:#166534; animation:pop .4s ease;}
+
+  /* ------ memoria ------ */
+  .memo-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0;}
+  .carta-memo{background:none; border:none; cursor:pointer; perspective:600px; aspect-ratio:3/3.4; font-family:inherit;}
+  .carta-memo .interior{
+    position:relative; width:100%; height:100%;
+    transform-style:preserve-3d; transition:transform .45s ease;
+  }
+  .carta-memo.girada .interior{transform:rotateY(180deg);}
+  .cara{
+    position:absolute; inset:0; border-radius:14px; backface-visibility:hidden;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    font-weight:bold; padding:4px; box-shadow:0 4px 0 rgba(0,0,0,.15);
+  }
+  .cara.frente{
+    background:linear-gradient(135deg,#ec4899,#8b5cf6); color:#fff; font-size:26px;
+  }
+  .cara.dorso{
+    background:#fdf2f8; border:3px solid #f9a8d4; color:var(--tinta);
+    font-size:clamp(13px,3vw,19px); transform:rotateY(180deg);
+  }
+  .carta-memo.lograda .dorso{background:#dcfce7; border-color:#22c55e; animation:pop .4s ease;}
+
+  /* ------ ahorcado ------ */
+  .ahorcado-cara{font-size:72px; text-align:center; margin:6px 0; animation:bailar 2.5s ease infinite;}
+  .vidas{text-align:center; font-size:24px; letter-spacing:4px; margin-bottom:8px;}
+  .pista-ahorcado{
+    text-align:center; font-size:15px; background:#eff6ff; border-radius:12px;
+    padding:8px 12px; margin-bottom:12px; color:#1e40af;
+  }
+  .palabra-ahorcado{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:16px;}
+  .letra-slot{
+    width:38px; height:46px; border-bottom:4px solid var(--celeste);
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px; font-weight:bold;
+  }
+  .letra-slot.nueva{animation:pop .4s ease; color:#0369a1;}
+  .teclado{display:grid; grid-template-columns:repeat(9,1fr); gap:6px;}
+  .tecla{
+    border:none; cursor:pointer; font-family:inherit; font-weight:bold; font-size:16px;
+    background:#e0f2fe; color:#0c4a6e; border-radius:10px; padding:9px 0;
+    box-shadow:0 3px 0 rgba(0,0,0,.15); transition:transform .12s;
+  }
+  .tecla:hover{transform:translateY(-3px); background:#bae6fd;}
+  .tecla:disabled{cursor:default; box-shadow:none; transform:none;}
+  .tecla.acierto{background:#86efac; color:#14532d;}
+  .tecla.error{background:#fecaca; color:#7f1d1d;}
+
+  /* ------ contrarreloj ------ */
+  .reloj-barra{height:16px; background:#e5e7eb; border-radius:999px; overflow:hidden; margin:10px 0 16px;}
+  .reloj-barra > div{
+    height:100%; width:100%; border-radius:999px;
+    background:linear-gradient(90deg,#22c55e,#fbbf24,#ef4444);
+    transition:width 1s linear;
+  }
+  .cuenta-rapida{font-size:clamp(38px,9vw,56px); font-weight:bold; text-align:center; margin:8px 0 16px; letter-spacing:2px;}
+  .opciones-rapidas{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .opcion-rapida{
+    border:none; cursor:pointer; border-radius:16px; padding:16px 8px;
+    font-family:inherit; font-size:26px; font-weight:bold; color:#fff;
+    background:linear-gradient(135deg,#f43f5e,#be123c);
+    box-shadow:0 5px 0 rgba(0,0,0,.2); transition:transform .1s;
+  }
+  .opcion-rapida:hover{transform:translateY(-3px);}
+  .opcion-rapida.bien{background:linear-gradient(135deg,#22c55e,#15803d) !important;}
+  .opcion-rapida.mal{background:linear-gradient(135deg,#64748b,#334155) !important;}
+
+  .final-grande{text-align:center;}
+  .final-grande .icono-final{font-size:64px; display:inline-block; animation:bailar 2s ease infinite;}
+  .estrellitas{font-size:44px; letter-spacing:6px; margin:6px 0;}
+  .estrellitas span{display:inline-block; animation:estrella .5s ease both;}
+  .estrellitas span:nth-child(2){animation-delay:.2s}.estrellitas span:nth-child(3){animation-delay:.4s}
+  @keyframes estrella{from{opacity:0; transform:scale(0) rotate(-180deg)}to{opacity:1; transform:scale(1)}}
+
+  .confeti{position:fixed; top:-20px; font-size:22px; z-index:50; pointer-events:none; animation:caer linear forwards;}
+  @keyframes caer{to{transform:translateY(110vh) rotate(720deg); opacity:.6;}}
+</style>
+</head>
+<body>
+  <a class="volver" href="index.html">⬅ Volver al menú</a>
+  <h1>🎪 ¡Sala de Juegos!</h1>
+  <p class="sub">Escuela N°42 · Seño Samanta Da Luz · 5° Grado · ¡Cada partida es distinta! 🎲</p>
+
+  <!-- HUB -->
+  <main class="hub" id="hub">
+    <button class="juego-card g-vf" data-juego="vf"><span class="icono">🤔</span><h2>¿Verdadero o Falso?</h2><p>Afirmaciones de mate y naturales. ¡Nunca son las mismas!</p></button>
+    <button class="juego-card g-cruci" data-juego="cruci"><span class="icono">✏️</span><h2>Crucigrama</h2><p>Completá las palabras con las pistas. ¡Hay varios para descubrir!</p></button>
+    <button class="juego-card g-sopa" data-juego="sopa"><span class="icono">🔍</span><h2>Sopa de Letras</h2><p>Encontrá las palabras escondidas. ¡Se genera nueva cada vez!</p></button>
+    <button class="juego-card g-memo" data-juego="memo"><span class="icono">🃏</span><h2>Memoria</h2><p>Encontrá las parejas: tablas, planetas y alimentos.</p></button>
+    <button class="juego-card g-ahorcado" data-juego="ahorcado"><span class="icono">😄</span><h2>Ahorcado</h2><p>Adiviná la palabra secreta letra por letra.</p></button>
+    <button class="juego-card g-rapido" data-juego="rapido"><span class="icono">⏱️</span><h2>Contrarreloj</h2><p>¡60 segundos de cuentas! ¿Cuántos puntos hacés?</p></button>
+  </main>
+
+  <!-- V/F -->
+  <section class="panel oculto" id="sec-vf">
+    <button class="btn btn-gris volver-hub">🎪 Volver a los juegos</button>
+    <h2>🤔 ¿Verdadero o Falso?</h2>
+    <p class="mini">Leé con atención y decidí. ¡Las preguntas cambian en cada partida!</p>
+    <div class="marcador-chips">
+      <span class="chip">Pregunta <b id="vf-num">1</b>/10</span>
+      <span class="chip">⭐ Aciertos: <b id="vf-aciertos">0</b></span>
+    </div>
+    <div id="vf-cuerpo"></div>
+  </section>
+
+  <!-- CRUCIGRAMA -->
+  <section class="panel oculto" id="sec-cruci">
+    <button class="btn btn-gris volver-hub">🎪 Volver a los juegos</button>
+    <h2>✏️ Crucigrama</h2>
+    <p class="mini" id="cruci-nombre"></p>
+    <div class="cruci-grid" id="cruci-grid"></div>
+    <div class="pistas" id="cruci-pistas"></div>
+    <div class="estado-juego" id="cruci-estado"></div>
+    <div class="fila-botones">
+      <button class="btn btn-verde" id="cruci-comprobar">✅ Comprobar</button>
+      <button class="btn btn-naranja" id="cruci-ayuda">💡 Revelar una letra</button>
+      <button class="btn btn-violeta" id="cruci-otro">🔄 Otro crucigrama</button>
+    </div>
+  </section>
+
+  <!-- SOPA -->
+  <section class="panel oculto" id="sec-sopa">
+    <button class="btn btn-gris volver-hub">🎪 Volver a los juegos</button>
+    <h2>🔍 Sopa de Letras</h2>
+    <p class="mini">Tocá la <b>primera letra</b> y después la <b>última letra</b> de cada palabra. Pueden estar al derecho, al revés o en diagonal 😉</p>
+    <div class="sopa-grid" id="sopa-grid"></div>
+    <div class="lista-palabras" id="sopa-lista"></div>
+    <div class="estado-juego" id="sopa-estado"></div>
+    <div class="fila-botones"><button class="btn btn-violeta" id="sopa-nueva">🔄 Nueva sopa</button></div>
+  </section>
+
+  <!-- MEMORIA -->
+  <section class="panel oculto" id="sec-memo">
+    <button class="btn btn-gris volver-hub">🎪 Volver a los juegos</button>
+    <h2>🃏 Memoria</h2>
+    <p class="mini" id="memo-tema"></p>
+    <div class="marcador-chips">
+      <span class="chip">🔄 Intentos: <b id="memo-intentos">0</b></span>
+      <span class="chip">✅ Parejas: <b id="memo-parejas">0</b>/8</span>
+    </div>
+    <div class="memo-grid" id="memo-grid"></div>
+    <div class="estado-juego" id="memo-estado"></div>
+    <div class="fila-botones"><button class="btn btn-violeta" id="memo-nueva">🔄 Nueva partida</button></div>
+  </section>
+
+  <!-- AHORCADO -->
+  <section class="panel oculto" id="sec-ahorcado">
+    <button class="btn btn-gris volver-hub">🎪 Volver a los juegos</button>
+    <h2>😄 Ahorcado</h2>
+    <div class="ahorcado-cara" id="ahorcado-cara">😄</div>
+    <div class="vidas" id="ahorcado-vidas"></div>
+    <div class="pista-ahorcado" id="ahorcado-pista"></div>
+    <div class="palabra-ahorcado" id="ahorcado-palabra"></div>
+    <div class="teclado" id="ahorcado-teclado"></div>
+    <div class="estado-juego" id="ahorcado-estado"></div>
+    <div class="fila-botones"><button class="btn btn-violeta" id="ahorcado-nueva">🔄 Otra palabra</button></div>
+  </section>
+
+  <!-- CONTRARRELOJ -->
+  <section class="panel oculto" id="sec-rapido">
+    <button class="btn btn-gris volver-hub">🎪 Volver a los juegos</button>
+    <h2>⏱️ Contrarreloj</h2>
+    <div class="marcador-chips">
+      <span class="chip">⏰ Tiempo: <b id="rapido-tiempo">60</b>s</span>
+      <span class="chip">⭐ Puntos: <b id="rapido-puntos">0</b></span>
+      <span class="chip">🏆 Récord: <b id="rapido-record">0</b></span>
+    </div>
+    <div class="reloj-barra"><div id="rapido-barra"></div></div>
+    <div id="rapido-cuerpo"></div>
+  </section>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const azar = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const barajar = arr => [...arr].sort(() => Math.random() - .5);
+
+  /* ---------- decoración ---------- */
+  const deco = ['🎈','🎨','🎯','🧩','🎲','⭐','🎪','✨','🎁','🌈','🎊','💫'];
+  for (let i = 0; i < 18; i++){
+    const b = document.createElement('div');
+    b.className = 'burbuja'; b.textContent = deco[i % deco.length];
+    b.style.left = Math.random() * 100 + 'vw';
+    b.style.fontSize = (20 + Math.random() * 28) + 'px';
+    b.style.animationDuration = (8 + Math.random() * 14) + 's';
+    b.style.animationDelay = -Math.random() * 14 + 's';
+    document.body.appendChild(b);
+  }
+
+  /* ---------- sonidos y confeti ---------- */
+  let audioCtx = null;
+  function tono(frec, dur, tipo = 'sine', vol = .13){
+    try{
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = tipo; o.frequency.value = frec;
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    }catch(e){}
+  }
+  const sonidoBien = () => { tono(523,.12); setTimeout(()=>tono(659,.12),110); setTimeout(()=>tono(784,.18),220); };
+  const sonidoMal  = () => tono(180,.28,'sawtooth',.07);
+  const sonidoTic  = () => tono(600,.08,'sine',.08);
+  function confeti(cantidad){
+    const cosas = ['🎉','⭐','✨','🎊','💫','🌟','🎈'];
+    for (let i = 0; i < cantidad; i++){
+      const c = document.createElement('div');
+      c.className = 'confeti'; c.textContent = cosas[azar(0, cosas.length - 1)];
+      c.style.left = azar(0, 100) + 'vw';
+      c.style.animationDuration = (1.6 + Math.random() * 1.6) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3500);
+    }
+  }
+
+  /* ---------- navegación hub ↔ juegos ---------- */
+  const INICIAR = {};   // cada juego registra su función de arranque
+  const LIMPIAR = {};   // y opcionalmente su función de limpieza (timers)
+  let juegoActual = null;
+
+  document.querySelectorAll('.juego-card').forEach(card => {
+    card.onclick = () => {
+      juegoActual = card.dataset.juego;
+      $('hub').classList.add('oculto');
+      document.querySelectorAll('.panel').forEach(p => p.classList.add('oculto'));
+      $('sec-' + juegoActual).classList.remove('oculto');
+      INICIAR[juegoActual]();
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    };
+  });
+  document.querySelectorAll('.volver-hub').forEach(btn => {
+    btn.onclick = () => {
+      if (juegoActual && LIMPIAR[juegoActual]) LIMPIAR[juegoActual]();
+      document.querySelectorAll('.panel').forEach(p => p.classList.add('oculto'));
+      $('hub').classList.remove('oculto');
+    };
+  });
+
+  /* ============================================================
+     1) VERDADERO O FALSO
+     ============================================================ */
+  const bancoVF = [
+    { t:'La Tierra tarda 24 horas en dar una vuelta sobre sí misma.', v:true,  exp:'¡Sí! Ese movimiento se llama rotación y produce el día y la noche.' },
+    { t:'El Sol es un planeta.', v:false, exp:'El Sol es una ESTRELLA que nos da luz y calor.' },
+    { t:'Saturno tiene anillos de hielo y rocas.', v:true, exp:'¡Correcto! Es famoso por sus hermosos anillos.' },
+    { t:'La Luna es una estrella.', v:false, exp:'La Luna es un SATÉLITE natural que gira alrededor de la Tierra.' },
+    { t:'Marte es conocido como el planeta rojo.', v:true, exp:'¡Sí! Su suelo tiene un color rojizo.' },
+    { t:'El Sistema Solar tiene 12 planetas.', v:false, exp:'Tiene 8 planetas: Mercurio, Venus, Tierra, Marte, Júpiter, Saturno, Urano y Neptuno.' },
+    { t:'El humo de los autos y las fábricas contamina el aire.', v:true, exp:'Por eso conviene caminar, andar en bici o compartir el auto.' },
+    { t:'Tirar basura al río no les hace daño a los peces.', v:false, exp:'¡Les hace muchísimo daño! La basura contamina el agua donde viven.' },
+    { t:'Reciclar ayuda a cuidar el planeta.', v:true, exp:'¡Claro! Con el reciclaje la basura se transforma en cosas nuevas.' },
+    { t:'Las pilas gastadas se pueden tirar en cualquier lado.', v:false, exp:'¡No! Las pilas contaminan mucho: van a puntos especiales de recolección.' },
+    { t:'Las frutas y verduras tienen muchas vitaminas.', v:true, exp:'¡Sí! Son los "defensores" que protegen nuestro cuerpo.' },
+    { t:'Las golosinas se pueden comer a toda hora, todos los días.', v:false, exp:'Las golosinas son solo para de vez en cuando. 🍭' },
+    { t:'Los carbohidratos, como el pan y los fideos, nos dan energía.', v:true, exp:'¡Exacto! Son el combustible del cuerpo. ⛽' },
+    { t:'La gaseosa hidrata mejor que el agua.', v:false, exp:'¡Al revés! El agua es la mejor bebida para hidratarse. 💧' },
+    { t:'Cuando en Argentina es de día, en Japón es de noche.', v:true, exp:'¡Sí! Porque están en lados opuestos del planeta.' },
+    { t:'La traslación de la Tierra alrededor del Sol dura una semana.', v:false, exp:'Dura 365 días, ¡un año entero! Y produce las estaciones.' },
+    { t:'Júpiter es el planeta más grande del Sistema Solar.', v:true, exp:'¡Adentro entrarían más de 1.300 Tierras!' },
+    { t:'Las proteínas de la carne y el huevo ayudan a crecer.', v:true, exp:'Son como ladrillos que construyen los músculos. 🧱' },
+    { t:'Mercurio es el planeta más lejano al Sol.', v:false, exp:'¡Es el más CERCANO! El más lejano es Neptuno.' },
+    { t:'Hay que tomar entre 6 y 8 vasos de agua por día.', v:true, exp:'¡Y más todavía cuando hacemos deporte! 🏃' },
+    { t:'El vidrio y el cartón se pueden reciclar.', v:true, exp:'Van al tacho de reciclables para tener una nueva vida. ♻️' },
+    { t:'El brócoli es una golosina.', v:false, exp:'¡Ja! El brócoli es una verdura llena de vitaminas. 🥦' },
+    { t:'Las estaciones del año existen gracias a la traslación de la Tierra.', v:true, exp:'El viaje de 365 días alrededor del Sol trae verano, otoño, invierno y primavera.' },
+    { t:'Urano gira "acostado", como una pelota que rueda.', v:true, exp:'¡Sí! Es el único planeta que gira así de curioso.' }
+  ];
+  function afirmacionMate(){
+    const tipo = azar(0, 3);
+    let a, b, resultado, texto;
+    if (tipo === 0){ a = azar(2,9); b = azar(2,9); resultado = a * b; texto = (x) => `${a} × ${b} = ${x}`; }
+    else if (tipo === 1){ b = azar(2,9); resultado = azar(2,9); a = b * resultado; texto = (x) => `${a} ÷ ${b} = ${x}`; }
+    else if (tipo === 2){ a = azar(10,60); b = azar(5,39); resultado = a + b; texto = (x) => `${a} + ${b} = ${x}`; }
+    else { a = azar(20,99); b = azar(5,a-1); resultado = a - b; texto = (x) => `${a} − ${b} = ${x}`; }
+    const esVerdadera = Math.random() < .5;
+    let mostrado = resultado;
+    if (!esVerdadera){
+      do { mostrado = resultado + azar(-3, 3); } while (mostrado === resultado || mostrado < 0);
+    }
+    return {
+      t: texto(mostrado), v: esVerdadera,
+      exp: esVerdadera ? '¡La cuenta estaba perfecta! 🧮' : `¡Era una trampa! El resultado correcto es ${texto(resultado)}.`
+    };
+  }
+  let vfRonda = [], vfIndice = 0, vfAciertos = 0, vfBloqueado = false;
+  INICIAR.vf = () => {
+    vfRonda = barajar([...barajar(bancoVF).slice(0, 5), ...Array.from({length: 5}, afirmacionMate)]);
+    vfIndice = 0; vfAciertos = 0;
+    pintarVF();
+  };
+  function pintarVF(){
+    vfBloqueado = false;
+    $('vf-num').textContent = vfIndice + 1;
+    $('vf-aciertos').textContent = vfAciertos;
+    const p = vfRonda[vfIndice];
+    $('vf-cuerpo').innerHTML = `
+      <div class="afirmacion">${p.t}</div>
+      <div class="botones-vf">
+        <button class="btn-vf btn-v" data-r="true">✅ ¡VERDADERO!</button>
+        <button class="btn-vf btn-f" data-r="false">❌ ¡FALSO!</button>
+      </div>
+      <div class="estado-juego"></div>`;
+    $('vf-cuerpo').querySelectorAll('.btn-vf').forEach(btn => {
+      btn.onclick = () => {
+        if (vfBloqueado) return;
+        vfBloqueado = true;
+        const eleccion = btn.dataset.r === 'true';
+        const bien = eleccion === p.v;
+        const estado = $('vf-cuerpo').querySelector('.estado-juego');
+        if (bien){ vfAciertos++; sonidoBien(); confeti(8); btn.classList.add('popup'); estado.textContent = '¡Correcto! 🎉'; estado.style.color = '#15803d'; }
+        else { sonidoMal(); btn.classList.add('temblor'); estado.textContent = `¡Ups! Era ${p.v ? 'VERDADERO ✅' : 'FALSO ❌'}`; estado.style.color = '#b91c1c'; }
+        $('vf-aciertos').textContent = vfAciertos;
+        const exp = document.createElement('div');
+        exp.className = 'explicacion';
+        exp.innerHTML = '💡 ' + p.exp;
+        $('vf-cuerpo').appendChild(exp);
+        const sig = document.createElement('div');
+        sig.className = 'fila-botones';
+        sig.innerHTML = `<button class="btn btn-violeta">${vfIndice + 1 < vfRonda.length ? 'Siguiente ➡' : 'Ver resultado 🏁'}</button>`;
+        sig.querySelector('button').onclick = () => {
+          vfIndice++;
+          vfIndice < vfRonda.length ? pintarVF() : finalVF();
+        };
+        $('vf-cuerpo').appendChild(sig);
+      };
+    });
+  }
+  function finalVF(){
+    const estrellas = vfAciertos >= 9 ? 3 : vfAciertos >= 6 ? 2 : vfAciertos >= 3 ? 1 : 0;
+    if (estrellas >= 2) confeti(35);
+    $('vf-cuerpo').innerHTML = `
+      <div class="final-grande">
+        <span class="icono-final">${['🦉','💪','🎉','🏆'][estrellas]}</span>
+        <div class="estrellitas">${Array.from({length:3},(_,i)=>`<span>${i<estrellas?'⭐':'☆'}</span>`).join('')}</div>
+        <p style="font-size:18px">Acertaste <b>${vfAciertos} de ${vfRonda.length}</b>.
+        ${estrellas === 3 ? '¡Sos un detector de mentiras profesional! 🕵️' : estrellas >= 2 ? '¡Muy bien! Casi perfecto.' : '¡Otra ronda y lo dominás!'}</p>
+        <div class="fila-botones"><button class="btn btn-verde" id="vf-otra">🔁 Jugar otra ronda (¡preguntas nuevas!)</button></div>
+      </div>`;
+    $('vf-otra').onclick = INICIAR.vf;
+  }
+
+  /* ============================================================
+     2) CRUCIGRAMA
+     ============================================================ */
+  const crucis = [
+    { nombre:'🌎 La Tierra y el cielo', palabras:[
+      { p:'ROTACION', r:0, c:0, d:'H', pista:'Movimiento de la Tierra sobre sí misma que produce el día y la noche' },
+      { p:'DIA',      r:1, c:1, d:'H', pista:'Cuando el Sol ilumina nuestro lado del planeta' },
+      { p:'MARTE',    r:3, c:0, d:'H', pista:'El planeta rojo' },
+      { p:'AGUA',     r:5, c:2, d:'H', pista:'Hay que tomar de 6 a 8 vasos por día' },
+      { p:'NUBE',     r:6, c:4, d:'H', pista:'Flota en el cielo y trae la lluvia' },
+      { p:'TIERRA',   r:0, c:2, d:'V', pista:'El planeta donde vivimos' },
+      { p:'LUNA',     r:4, c:4, d:'V', pista:'La vemos brillar de noche' }
+    ]},
+    { nombre:'🥗 Comer sano', palabras:[
+      { p:'PROTEINA', r:0, c:0, d:'H', pista:'Nutriente "ladrillo" que construye los músculos' },
+      { p:'LECHE',    r:2, c:3, d:'H', pista:'Bebida blanca llena de calcio' },
+      { p:'FRUTA',    r:6, c:0, d:'H', pista:'La manzana, la banana y la naranja lo son' },
+      { p:'PAN',      r:0, c:0, d:'V', pista:'Alimento con carbohidratos que comemos en el desayuno' },
+      { p:'ENERGIA',  r:0, c:4, d:'V', pista:'Lo que nos dan los carbohidratos para jugar y correr' },
+      { p:'AGUA',     r:4, c:2, d:'V', pista:'¡La mejor bebida para hidratarse!' },
+      { p:'HUESO',    r:2, c:6, d:'V', pista:'El calcio de la leche los hace fuertes' }
+    ]},
+    { nombre:'🪐 Viaje espacial', palabras:[
+      { p:'PLANETA', r:0, c:0, d:'H', pista:'La Tierra, Marte y Júpiter lo son' },
+      { p:'NOCHE',   r:2, c:1, d:'H', pista:'Cuando nuestro lado del planeta queda a oscuras' },
+      { p:'NAVE',    r:5, c:4, d:'H', pista:'Los astronautas viajan al espacio en una ___ espacial' },
+      { p:'LUNA',    r:0, c:1, d:'V', pista:'Satélite natural de la Tierra' },
+      { p:'SOL',     r:1, c:2, d:'V', pista:'Estrella que nos da luz y calor' },
+      { p:'TIERRA',  r:0, c:5, d:'V', pista:'Nuestro hogar en el espacio' }
+    ]}
+  ];
+  let cruciActual = azar(0, crucis.length - 1);
+  INICIAR.cruci = () => pintarCruci();
+  function pintarCruci(){
+    const puzzle = crucis[cruciActual];
+    $('cruci-nombre').textContent = puzzle.nombre + ' · Escribí una letra en cada casillero';
+    $('cruci-estado').textContent = '';
+
+    // solución y numeración
+    const sol = {}; let filas = 0, cols = 0;
+    puzzle.palabras.forEach(w => {
+      [...w.p].forEach((letra, i) => {
+        const r = w.r + (w.d === 'V' ? i : 0), c = w.c + (w.d === 'H' ? i : 0);
+        sol[r + ',' + c] = letra;
+        filas = Math.max(filas, r + 1); cols = Math.max(cols, c + 1);
+      });
+    });
+    const numeros = {}; let n = 0;
+    [...puzzle.palabras].sort((a, b) => a.r - b.r || a.c - b.c).forEach(w => {
+      const clave = w.r + ',' + w.c;
+      if (!numeros[clave]) numeros[clave] = ++n;
+      w.num = numeros[clave];
+    });
+
+    const grid = $('cruci-grid');
+    grid.style.gridTemplateColumns = `repeat(${cols}, minmax(26px, 46px))`;
+    grid.innerHTML = '';
+    for (let r = 0; r < filas; r++){
+      for (let c = 0; c < cols; c++){
+        const celda = document.createElement('div');
+        const clave = r + ',' + c;
+        if (sol[clave]){
+          celda.className = 'celda';
+          celda.dataset.sol = sol[clave];
+          if (numeros[clave]) celda.innerHTML = `<span class="num">${numeros[clave]}</span>`;
+          const input = document.createElement('input');
+          input.maxLength = 1;
+          input.autocomplete = 'off';
+          celda.appendChild(input);
+        } else {
+          celda.className = 'celda negra';
+        }
+        grid.appendChild(celda);
+      }
+    }
+    // avanzar de casillero al escribir
+    const inputs = [...grid.querySelectorAll('input')];
+    inputs.forEach((inp, i) => {
+      inp.oninput = () => {
+        inp.value = inp.value.toUpperCase().replace(/[^A-ZÑ]/g, '');
+        inp.closest('.celda').classList.remove('ok','mal');
+        if (inp.value && i + 1 < inputs.length) inputs[i + 1].focus();
+      };
+      inp.onkeydown = e => {
+        if (e.key === 'Backspace' && !inp.value && i > 0) inputs[i - 1].focus();
+      };
+    });
+
+    const horiz = puzzle.palabras.filter(w => w.d === 'H').sort((a,b) => a.num - b.num);
+    const vert  = puzzle.palabras.filter(w => w.d === 'V').sort((a,b) => a.num - b.num);
+    $('cruci-pistas').innerHTML = `
+      <div><h3>➡️ Horizontales</h3><ul>${horiz.map(w => `<li><b>${w.num}.</b> ${w.pista}</li>`).join('')}</ul></div>
+      <div><h3>⬇️ Verticales</h3><ul>${vert.map(w => `<li><b>${w.num}.</b> ${w.pista}</li>`).join('')}</ul></div>`;
+  }
+  $('cruci-comprobar').onclick = () => {
+    const celdas = [...document.querySelectorAll('#cruci-grid .celda:not(.negra)')];
+    let correctas = 0, completas = 0;
+    celdas.forEach(celda => {
+      const input = celda.querySelector('input');
+      celda.classList.remove('ok','mal');
+      if (!input.value) return;
+      completas++;
+      if (input.value === celda.dataset.sol){ celda.classList.add('ok'); correctas++; }
+      else celda.classList.add('mal');
+    });
+    const estado = $('cruci-estado');
+    if (correctas === celdas.length){
+      estado.textContent = '🏆 ¡CRUCIGRAMA COMPLETO! ¡Sos genial!';
+      estado.style.color = '#15803d';
+      sonidoBien(); confeti(40);
+    } else if (completas === 0){
+      estado.textContent = 'Todavía no escribiste ninguna letra 😉';
+      estado.style.color = '#6b7280';
+    } else {
+      estado.textContent = `Vas ${correctas} letras bien de ${celdas.length}. ¡Las rojas hay que corregirlas! 💪`;
+      estado.style.color = '#b45309';
+      sonidoTic();
+    }
+  };
+  $('cruci-ayuda').onclick = () => {
+    const pendientes = [...document.querySelectorAll('#cruci-grid .celda:not(.negra)')]
+      .filter(c => c.querySelector('input').value !== c.dataset.sol);
+    if (!pendientes.length) return;
+    const celda = pendientes[azar(0, pendientes.length - 1)];
+    celda.querySelector('input').value = celda.dataset.sol;
+    celda.classList.remove('mal'); celda.classList.add('ok');
+    sonidoTic();
+  };
+  $('cruci-otro').onclick = () => {
+    cruciActual = (cruciActual + 1) % crucis.length;
+    pintarCruci();
+  };
+
+  /* ============================================================
+     3) SOPA DE LETRAS
+     ============================================================ */
+  const temasSopa = [
+    { nombre:'el espacio 🪐', palabras:['SOL','LUNA','MARTE','VENUS','TIERRA','SATURNO','URANO','NEPTUNO','PLANETA','ESTRELLA','COHETE','MERCURIO'] },
+    { nombre:'la naturaleza 🌱', palabras:['AGUA','ARBOL','RECICLAR','PLANTA','ANIMAL','NUBE','LLUVIA','VIENTO','SUELO','BASURA','RIO','FLOR'] },
+    { nombre:'los alimentos 🍎', palabras:['PAN','LECHE','HUEVO','FRUTA','VERDURA','ARROZ','POLLO','PESCADO','MANZANA','BANANA','QUESO','FIDEOS'] }
+  ];
+  const N_SOPA = 12;
+  let sopaPalabras = [], sopaEncontradas = 0, sopaPrimera = null;
+  INICIAR.sopa = () => nuevaSopa();
+  $('sopa-nueva').onclick = () => nuevaSopa();
+  function nuevaSopa(){
+    const tema = temasSopa[azar(0, temasSopa.length - 1)];
+    const elegidas = barajar(tema.palabras).slice(0, 8).sort((a,b) => b.length - a.length);
+    const grid = Array.from({length: N_SOPA}, () => Array(N_SOPA).fill(null));
+    const dirs = [[0,1],[1,0],[1,1],[-1,1]];
+    sopaPalabras = []; sopaEncontradas = 0; sopaPrimera = null;
+
+    elegidas.forEach(palabra => {
+      for (let intento = 0; intento < 300; intento++){
+        const [dr, dc] = dirs[azar(0, 3)];
+        const largo = palabra.length;
+        const rMin = dr < 0 ? largo - 1 : 0;
+        const rMax = dr > 0 ? N_SOPA - largo : N_SOPA - 1;
+        const cMax = dc > 0 ? N_SOPA - largo : N_SOPA - 1;
+        if (rMax < rMin) continue;
+        const r0 = azar(rMin, rMax), c0 = azar(0, cMax);
+        let ok = true;
+        for (let i = 0; i < largo; i++){
+          const celda = grid[r0 + dr * i][c0 + dc * i];
+          if (celda !== null && celda !== palabra[i]){ ok = false; break; }
+        }
+        if (!ok) continue;
+        const celdas = [];
+        for (let i = 0; i < largo; i++){
+          grid[r0 + dr * i][c0 + dc * i] = palabra[i];
+          celdas.push((r0 + dr * i) + ',' + (c0 + dc * i));
+        }
+        sopaPalabras.push({ palabra, celdas, encontrada: false });
+        break;
+      }
+    });
+    const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    for (let r = 0; r < N_SOPA; r++)
+      for (let c = 0; c < N_SOPA; c++)
+        if (grid[r][c] === null) grid[r][c] = abc[azar(0, abc.length - 1)];
+
+    const cont = $('sopa-grid');
+    cont.style.gridTemplateColumns = `repeat(${N_SOPA}, minmax(20px, 36px))`;
+    cont.innerHTML = '';
+    for (let r = 0; r < N_SOPA; r++){
+      for (let c = 0; c < N_SOPA; c++){
+        const celda = document.createElement('div');
+        celda.className = 'sopa-celda';
+        celda.textContent = grid[r][c];
+        celda.dataset.pos = r + ',' + c;
+        celda.onclick = () => clicSopa(celda);
+        cont.appendChild(celda);
+      }
+    }
+    $('sopa-lista').innerHTML = sopaPalabras
+      .map(w => `<span class="palabra-chip" id="chip-${w.palabra}">${w.palabra}</span>`).join('');
+    $('sopa-estado').textContent = `Tema: ${tema.nombre} · ¡A buscar ${sopaPalabras.length} palabras!`;
+    $('sopa-estado').style.color = '#6b7280';
+  }
+  function clicSopa(celda){
+    if (!sopaPrimera){
+      sopaPrimera = celda;
+      celda.classList.add('sel');
+      sonidoTic();
+      return;
+    }
+    if (celda === sopaPrimera){ celda.classList.remove('sel'); sopaPrimera = null; return; }
+    const [r1, c1] = sopaPrimera.dataset.pos.split(',').map(Number);
+    const [r2, c2] = celda.dataset.pos.split(',').map(Number);
+    sopaPrimera.classList.remove('sel');
+    sopaPrimera = null;
+
+    const dr = Math.sign(r2 - r1), dc = Math.sign(c2 - c1);
+    const pasos = Math.max(Math.abs(r2 - r1), Math.abs(c2 - c1));
+    const alineada = (r1 === r2 || c1 === c2 || Math.abs(r2 - r1) === Math.abs(c2 - c1));
+    if (!alineada){ avisoSopa('Tienen que estar en línea recta 😉'); return; }
+
+    const celdas = [];
+    for (let i = 0; i <= pasos; i++) celdas.push((r1 + dr * i) + ',' + (c1 + dc * i));
+    const texto = celdas.map(pos => document.querySelector(`[data-pos="${pos}"]`).textContent).join('');
+    const reves = [...texto].reverse().join('');
+    const hallada = sopaPalabras.find(w => !w.encontrada && (w.palabra === texto || w.palabra === reves)
+      && w.celdas.length === celdas.length && w.celdas.every(pos => celdas.includes(pos)));
+
+    if (hallada){
+      hallada.encontrada = true;
+      sopaEncontradas++;
+      const color = 'f' + (sopaEncontradas - 1) % 8;
+      hallada.celdas.forEach(pos => document.querySelector(`[data-pos="${pos}"]`).classList.add(color));
+      $('chip-' + hallada.palabra).classList.add('encontrada');
+      sonidoBien(); confeti(8);
+      if (sopaEncontradas === sopaPalabras.length){
+        $('sopa-estado').textContent = '🏆 ¡ENCONTRASTE TODAS! ¡Sos un lince! 🐱';
+        $('sopa-estado').style.color = '#15803d';
+        confeti(40);
+      } else {
+        $('sopa-estado').textContent = `¡"${hallada.palabra}" encontrada! Faltan ${sopaPalabras.length - sopaEncontradas} 🎉`;
+        $('sopa-estado').style.color = '#15803d';
+      }
+    } else {
+      avisoSopa('Ahí no hay ninguna palabra… ¡seguí buscando! 🔍');
+    }
+  }
+  function avisoSopa(msj){
+    sonidoMal();
+    $('sopa-estado').textContent = msj;
+    $('sopa-estado').style.color = '#b45309';
+  }
+
+  /* ============================================================
+     4) MEMORIA
+     ============================================================ */
+  const temasMemo = [
+    { nombre:'✖️ Las tablas: uní cada multiplicación con su resultado', pares: () => {
+        const hechos = [['2×9','18'],['3×7','21'],['4×6','24'],['5×5','25'],['6×7','42'],['8×8','64'],['9×6','54'],['7×4','28'],['3×9','27'],['4×8','32'],['5×7','35'],['6×6','36'],['9×9','81'],['7×7','49'],['8×2','16'],['5×9','45']];
+        return barajar(hechos).slice(0, 8);
+      }},
+    { nombre:'🪐 El espacio: uní cada dibujo con su nombre', pares: () => barajar([
+        ['🌎','Tierra'],['🔴','Marte'],['🪐','Saturno'],['☀️','Sol'],['🌙','Luna'],['🟠','Júpiter'],['🔵','Urano'],['🟡','Venus'],['⭐','Estrella'],['🚀','Cohete']
+      ]).slice(0, 8) },
+    { nombre:'🍎 Los alimentos: uní cada comida con lo que nos aporta', pares: () => barajar([
+        ['🍞','Energía'],['🍗','Proteínas'],['🍎','Vitaminas'],['💧','Hidratación'],['🥛','Calcio'],['🥑','Grasas buenas'],['🍭','¡Ocasional!'],['🥦','Vitaminas 🛡️'],['🍚','Energía ⛽'],['🥚','Proteínas 🧱']
+      ]).slice(0, 8) }
+  ];
+  let memoPrimera = null, memoBloqueo = false, memoIntentos = 0, memoParejas = 0;
+  INICIAR.memo = () => nuevaMemo();
+  $('memo-nueva').onclick = () => nuevaMemo();
+  function nuevaMemo(){
+    const tema = temasMemo[azar(0, temasMemo.length - 1)];
+    $('memo-tema').textContent = tema.nombre;
+    memoPrimera = null; memoBloqueo = false; memoIntentos = 0; memoParejas = 0;
+    $('memo-intentos').textContent = 0;
+    $('memo-parejas').textContent = 0;
+    $('memo-estado').textContent = '';
+    const cartas = [];
+    tema.pares().forEach(([a, b], id) => {
+      cartas.push({ id, texto: a });
+      cartas.push({ id, texto: b });
+    });
+    const grid = $('memo-grid');
+    grid.innerHTML = '';
+    barajar(cartas).forEach(carta => {
+      const btn = document.createElement('button');
+      btn.className = 'carta-memo';
+      btn.dataset.id = carta.id;
+      btn.innerHTML = `<div class="interior">
+        <div class="cara frente">❓</div>
+        <div class="cara dorso">${carta.texto}</div>
+      </div>`;
+      btn.onclick = () => voltear(btn);
+      grid.appendChild(btn);
+    });
+  }
+  function voltear(carta){
+    if (memoBloqueo || carta.classList.contains('girada')) return;
+    carta.classList.add('girada');
+    sonidoTic();
+    if (!memoPrimera){ memoPrimera = carta; return; }
+    memoIntentos++;
+    $('memo-intentos').textContent = memoIntentos;
+    const primera = memoPrimera;
+    memoPrimera = null;
+    if (primera.dataset.id === carta.dataset.id){
+      primera.classList.add('lograda'); carta.classList.add('lograda');
+      memoParejas++;
+      $('memo-parejas').textContent = memoParejas;
+      sonidoBien(); confeti(6);
+      if (memoParejas === 8){
+        const mensaje = memoIntentos <= 12 ? '🏆 ¡MEMORIA DE ELEFANTE! Increíble.' : memoIntentos <= 18 ? '🎉 ¡Muy buena memoria!' : '💪 ¡Lo lograste! A ver si la próxima salen menos intentos.';
+        $('memo-estado').textContent = mensaje + ` (${memoIntentos} intentos)`;
+        $('memo-estado').style.color = '#15803d';
+        confeti(40);
+      }
+    } else {
+      memoBloqueo = true;
+      setTimeout(() => {
+        primera.classList.remove('girada');
+        carta.classList.remove('girada');
+        memoBloqueo = false;
+      }, 850);
+    }
+  }
+
+  /* ============================================================
+     5) AHORCADO
+     ============================================================ */
+  const palabrasAhorcado = [
+    { p:'SATURNO',  pista:'Planeta famoso por sus anillos 🪐' },
+    { p:'TIERRA',   pista:'El planeta donde vivimos 🌎' },
+    { p:'LUNA',     pista:'La vemos brillar de noche 🌙' },
+    { p:'MARTE',    pista:'El planeta rojo 🔴' },
+    { p:'JUPITER',  pista:'El planeta más grande de todos 🟠' },
+    { p:'MERCURIO', pista:'El planeta más cercano al Sol 🟤' },
+    { p:'NEPTUNO',  pista:'El planeta más lejano y ventoso 🔷' },
+    { p:'ESTRELLA', pista:'El Sol es una de ellas ⭐' },
+    { p:'COHETE',   pista:'Los astronautas viajan al espacio en él 🚀' },
+    { p:'ROTACION', pista:'Movimiento de la Tierra que crea el día y la noche 🔄' },
+    { p:'RECICLAR', pista:'Transformar la basura en cosas nuevas ♻️' },
+    { p:'BASURA',   pista:'¡Siempre va al tacho, nunca al piso! 🗑️' },
+    { p:'PLANETA',  pista:'La Tierra, Marte y Venus lo son 🪐' },
+    { p:'ENERGIA',  pista:'Nos la dan los carbohidratos para jugar ⛽' },
+    { p:'PROTEINA', pista:'Nutriente "ladrillo" de la carne y el huevo 🧱' },
+    { p:'VITAMINA', pista:'Las frutas y verduras tienen muchas 🛡️' },
+    { p:'MANZANA',  pista:'Fruta roja o verde, ¡crocante y rica! 🍎' },
+    { p:'BROCOLI',  pista:'Verdura verde que parece un arbolito 🥦' },
+    { p:'ZANAHORIA',pista:'Verdura naranja que aman los conejos 🥕' },
+    { p:'PESCADO',  pista:'Alimento con proteínas que vive en el agua 🐟' },
+    { p:'DESAYUNO', pista:'La comida que nos da energía para empezar el día ☕' },
+    { p:'NUBE',     pista:'Flota en el cielo y trae la lluvia ☁️' },
+    { p:'LLUVIA',   pista:'Cae de las nubes y riega las plantas 🌧️' },
+    { p:'ARBOL',    pista:'Nos da sombra, frutos y oxígeno 🌳' }
+  ];
+  const carasVidas = ['😵','😰','😟','😕','😐','🙂','😄'];
+  let ahorcadoPalabra = null, ahorcadoVidas = 6, ahorcadoTermino = false, ultimaPalabra = '';
+  INICIAR.ahorcado = () => nuevoAhorcado();
+  $('ahorcado-nueva').onclick = () => nuevoAhorcado();
+  function nuevoAhorcado(){
+    let eleccion;
+    do { eleccion = palabrasAhorcado[azar(0, palabrasAhorcado.length - 1)]; }
+    while (eleccion.p === ultimaPalabra);
+    ultimaPalabra = eleccion.p;
+    ahorcadoPalabra = eleccion;
+    ahorcadoVidas = 6;
+    ahorcadoTermino = false;
+    $('ahorcado-cara').textContent = carasVidas[6];
+    $('ahorcado-vidas').textContent = '❤️'.repeat(6);
+    $('ahorcado-pista').innerHTML = '🕵️ Pista: <b>' + eleccion.pista + '</b>';
+    $('ahorcado-estado').textContent = '';
+    $('ahorcado-palabra').innerHTML = [...eleccion.p]
+      .map(l => `<div class="letra-slot" data-letra="${l}"></div>`).join('');
+    const teclado = $('ahorcado-teclado');
+    teclado.innerHTML = '';
+    [...'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'].forEach(letra => {
+      const t = document.createElement('button');
+      t.className = 'tecla'; t.textContent = letra;
+      t.onclick = () => arriesgar(t, letra);
+      teclado.appendChild(t);
+    });
+  }
+  function arriesgar(tecla, letra){
+    if (ahorcadoTermino || tecla.disabled) return;
+    tecla.disabled = true;
+    const slots = [...document.querySelectorAll(`#ahorcado-palabra .letra-slot[data-letra="${letra}"]`)];
+    if (slots.length){
+      tecla.classList.add('acierto');
+      slots.forEach(s => { s.textContent = letra; s.classList.add('nueva'); });
+      sonidoBien();
+      const faltan = [...document.querySelectorAll('#ahorcado-palabra .letra-slot')].some(s => !s.textContent);
+      if (!faltan){
+        ahorcadoTermino = true;
+        $('ahorcado-cara').textContent = '🥳';
+        $('ahorcado-estado').textContent = '🏆 ¡GANASTE! ¡Adivinaste la palabra!';
+        $('ahorcado-estado').style.color = '#15803d';
+        confeti(40);
+      }
+    } else {
+      tecla.classList.add('error');
+      ahorcadoVidas--;
+      sonidoMal();
+      $('ahorcado-cara').textContent = carasVidas[ahorcadoVidas];
+      $('ahorcado-vidas').textContent = '❤️'.repeat(ahorcadoVidas) + '🖤'.repeat(6 - ahorcadoVidas);
+      if (ahorcadoVidas === 0){
+        ahorcadoTermino = true;
+        document.querySelectorAll('#ahorcado-palabra .letra-slot').forEach(s => {
+          if (!s.textContent){ s.textContent = s.dataset.letra; s.style.color = '#ef4444'; }
+        });
+        $('ahorcado-estado').textContent = `😅 ¡Oh no! La palabra era "${ahorcadoPalabra.p}". ¡Probá con otra!`;
+        $('ahorcado-estado').style.color = '#b91c1c';
+      }
+    }
+  }
+
+  /* ============================================================
+     6) CONTRARRELOJ
+     ============================================================ */
+  let rapidoTimer = null, rapidoSegundos = 60, rapidoPuntos = 0, rapidoRacha = 0, rapidoBloqueado = false;
+  const claveRecord = 'escuela42-record-contrarreloj';
+  INICIAR.rapido = () => {
+    $('rapido-record').textContent = localStorage.getItem(claveRecord) || 0;
+    $('rapido-cuerpo').innerHTML = `
+      <div class="final-grande">
+        <span class="icono-final">⏱️</span>
+        <p style="font-size:17px; margin:10px 0">Tenés <b>60 segundos</b> para resolver todas las cuentas que puedas.<br>¡Cada acierto suma 10 puntos y las rachas dan bonus! 🔥</p>
+        <div class="fila-botones"><button class="btn btn-verde" id="rapido-empezar" style="font-size:20px">🚦 ¡EMPEZAR!</button></div>
+      </div>`;
+    $('rapido-empezar').onclick = empezarRapido;
+  };
+  LIMPIAR.rapido = () => { if (rapidoTimer){ clearInterval(rapidoTimer); rapidoTimer = null; } };
+  function empezarRapido(){
+    rapidoSegundos = 60; rapidoPuntos = 0; rapidoRacha = 0;
+    $('rapido-puntos').textContent = 0;
+    $('rapido-tiempo').textContent = 60;
+    $('rapido-barra').style.width = '100%';
+    LIMPIAR.rapido();
+    rapidoTimer = setInterval(() => {
+      rapidoSegundos--;
+      $('rapido-tiempo').textContent = rapidoSegundos;
+      $('rapido-barra').style.width = (rapidoSegundos / 60 * 100) + '%';
+      if (rapidoSegundos <= 5 && rapidoSegundos > 0) sonidoTic();
+      if (rapidoSegundos <= 0) terminarRapido();
+    }, 1000);
+    preguntaRapida();
+  }
+  function preguntaRapida(){
+    rapidoBloqueado = false;
+    const tipo = azar(0, 3);
+    let a, b, resultado, texto;
+    if (tipo === 0){ a = azar(2,9); b = azar(2,9); resultado = a * b; texto = `${a} × ${b}`; }
+    else if (tipo === 1){ b = azar(2,9); resultado = azar(2,9); a = b * resultado; texto = `${a} ÷ ${b}`; }
+    else if (tipo === 2){ a = azar(10,50); b = azar(5,30); resultado = a + b; texto = `${a} + ${b}`; }
+    else { a = azar(20,99); b = azar(5,a-1); resultado = a - b; texto = `${a} − ${b}`; }
+    const opciones = new Set([resultado]);
+    while (opciones.size < 4){
+      const falsa = resultado + azar(-8, 8);
+      if (falsa >= 0 && falsa !== resultado) opciones.add(falsa);
+    }
+    $('rapido-cuerpo').innerHTML = `
+      <div class="cuenta-rapida">${texto} = ?</div>
+      <div class="opciones-rapidas">
+        ${barajar([...opciones]).map(v => `<button class="opcion-rapida" data-v="${v}">${v}</button>`).join('')}
+      </div>`;
+    $('rapido-cuerpo').querySelectorAll('.opcion-rapida').forEach(btn => {
+      btn.onclick = () => {
+        if (rapidoBloqueado || rapidoSegundos <= 0) return;
+        rapidoBloqueado = true;
+        const bien = +btn.dataset.v === resultado;
+        if (bien){
+          rapidoRacha++;
+          rapidoPuntos += 10 + (rapidoRacha >= 3 ? 5 : 0);
+          btn.classList.add('bien');
+          tono(700, .08, 'sine', .1);
+        } else {
+          rapidoRacha = 0;
+          btn.classList.add('mal');
+          $('rapido-cuerpo').querySelector(`[data-v="${resultado}"]`).classList.add('bien');
+          sonidoMal();
+        }
+        $('rapido-puntos').textContent = rapidoPuntos;
+        setTimeout(() => { if (rapidoSegundos > 0) preguntaRapida(); }, bien ? 250 : 700);
+      };
+    });
+  }
+  function terminarRapido(){
+    LIMPIAR.rapido();
+    const record = +(localStorage.getItem(claveRecord) || 0);
+    const nuevoRecord = rapidoPuntos > record;
+    if (nuevoRecord) localStorage.setItem(claveRecord, rapidoPuntos);
+    $('rapido-record').textContent = Math.max(record, rapidoPuntos);
+    if (nuevoRecord && rapidoPuntos > 0) confeti(45);
+    $('rapido-cuerpo').innerHTML = `
+      <div class="final-grande">
+        <span class="icono-final">${nuevoRecord && rapidoPuntos > 0 ? '🏆' : '⏰'}</span>
+        <p style="font-size:20px; margin:8px 0">¡Se acabó el tiempo!</p>
+        <p style="font-size:17px">Hiciste <b>${rapidoPuntos} puntos</b>.
+        ${nuevoRecord && rapidoPuntos > 0 ? '🎉 ¡¡NUEVO RÉCORD!! Sos velocísimo/a.' : record > 0 ? `Tu récord sigue siendo <b>${record}</b>. ¡Podés superarlo!` : '¡Jugá de nuevo para mejorar!'}</p>
+        <div class="fila-botones"><button class="btn btn-verde" id="rapido-denuevo" style="font-size:19px">🚦 ¡Otra vez!</button></div>
+      </div>`;
+    $('rapido-denuevo').onclick = empezarRapido;
+  }
+})();
+</script>
+</body>
+</html>
